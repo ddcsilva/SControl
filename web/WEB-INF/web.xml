@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="2.5" xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd">
+    <servlet>
+        <servlet-name>Controller</servlet-name>
+        <servlet-class>br.scontrol.controller.Controller</servlet-class>
+        <init-param>
+            <description>prefixo das actions, para segurança do caminho do pacote</description>
+            <param-name>prefixAction</param-name>
+            <param-value>br.scontrol</param-value>
+        </init-param>
+        <init-param>
+            <description>lista de extensões de arquivos sem action separados por vírgula</description>
+            <param-name>filesActionLess</param-name>
+            <param-value>.jpg,.png,.jpeg</param-value>
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet>
+        <servlet-name>Ajax</servlet-name>
+        <servlet-class>br.scontrol.controller.ControllerAjax</servlet-class>
+        <init-param>
+            <description>prefixo das actions, para segurança do caminho do pacote</description>
+            <param-name>prefixAction</param-name>
+            <param-value>br.scontrol</param-value>
+        </init-param>
+        <init-param>
+            <description>lista de extensões de arquivos sem action separados por vírgula</description>
+            <param-name>filesActionLess</param-name>
+            <param-value>.jpg,.png,.jpeg</param-value>
+        </init-param>
+        <load-on-startup>2</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Controller</servlet-name>
+        <url-pattern>*.fwk</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>Ajax</servlet-name>
+        <url-pattern>*.ajx</url-pattern>
+    </servlet-mapping>
+    <session-config>
+        <session-timeout>12000</session-timeout>
+    </session-config>
+    <welcome-file-list>
+        <welcome-file>
+            index.jsp
+        </welcome-file>
+    </welcome-file-list>
+</web-app>
