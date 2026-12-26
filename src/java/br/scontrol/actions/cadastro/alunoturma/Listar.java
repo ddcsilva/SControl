@@ -1,5 +1,6 @@
 package br.scontrol.actions.cadastro.alunoturma;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.AlunoTurmaDAO;
 import java.sql.SQLException;
@@ -17,19 +18,16 @@ public class Listar extends Action {
 
         setNextPage("Controller.fwk?_action=/HTML/menuAlunoTurma/listar.jsp");
 
-        String codigoUsuario = request.getParameter("codigoUsuario");
-        String nomeUsuario = request.getParameter("nome");
+        String codigoUsuario = Vinculo.usuario(request, "codigoUsuario", 3);
 
         AlunoTurmaDAO alunoTurmaDAO = new AlunoTurmaDAO();
         try {
             listaAlunoTurmas = alunoTurmaDAO.listar(codigoUsuario, "");
         } catch (SQLException ex) {
-            ex.printStackTrace();
+            throw new IllegalStateException("Erro ao consultar os vínculos.", ex);
         }
 
-        request.getSession().setAttribute("codigoUsuario", codigoUsuario);
-        request.getSession().setAttribute("nome", nomeUsuario);
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

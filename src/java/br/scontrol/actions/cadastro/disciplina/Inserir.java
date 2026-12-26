@@ -17,7 +17,7 @@ public class Inserir extends Action {
         int codigoDisciplina = -1;
         getDisciplinaHelper().getDisciplinaDTO().setCodigoDisciplina(codigoDisciplina);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

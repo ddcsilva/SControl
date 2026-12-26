@@ -25,7 +25,7 @@ public class ListarCurso extends Action {
 
         preencherListaCursos(letra);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

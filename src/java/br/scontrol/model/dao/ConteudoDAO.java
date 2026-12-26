@@ -9,75 +9,32 @@ import java.util.List;
 
 public class ConteudoDAO extends TabelaDAO {
 
-    /** Creates a new instance of ConteudoDAO
-        @param int - codigo do usuario
-        @param String - data mês
-        @return List - lista de objetos conteudoDTO
-        @throws java.sql.SQLException
-     */
-        public List listar(int cod_usuario, String mesEscolhido) throws SQLException {
-        return listar("", "", cod_usuario, mesEscolhido);
-    }
-
-      /**
-     * Seleciona conteudo através da chave primária
-     * @param ConteudoDTO - conteudoDTO com o atributo cod_conteudo preenchido
-     * @return ConteudoDTO - conteudoDTO com os atributos preenchidos ou null caso não encontrado
-     * @throws java.sql.SQLException
-     **/
-    public ConteudoDTO selecionar(ConteudoDTO conteudoDTO) throws SQLException {
-        String sql = "Select c.cod_conteudo, ch.cod_chave, u.cod_usuario, c.conteudo, c.observacao, c.chave_fk, c.usuario_fk "
-                + " from Conteudos c inner join Chaves ch on c.chave_fk = ch.cod_chave "
-                + " inner join Usuarios u on c.usuario_fk = u.cod_usuario where c.cod_conteudo = ?";
-
-        PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
-
-        argumento.setInt(1, conteudoDTO.getCodigoConteudo());
-
-        ResultSet ResultadoConteudo = argumento.executeQuery();
-
-        if (ResultadoConteudo.next()) {
-            conteudoDTO = registroParaDTO(ResultadoConteudo);
-        } else {
-            conteudoDTO = null;
+    public List<ConteudoDTO> listar(int aula, int professor) throws SQLException {
+        List<ConteudoDTO> itens = new ArrayList<ConteudoDTO>();
+        String sql = "SELECT * FROM Conteudos WHERE chave_fk=? AND usuario_fk=? ORDER BY cod_conteudo";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, aula);
+            ps.setInt(2, professor);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) itens.add(registroParaDTO(rs));
+            }
         }
-
-        return conteudoDTO;
-
+        return itens;
     }
 
-    /**
-     * Lista todos os conteudos do banco de dados
-     * @param String - clausula where
-     * @param String - clausula order by
-     * @param int - chave primária
-     * @param String - data
-     * @return List listaConteudos - retorna os dados do registro
-     * @throws java.sql.SQLException
-     */
-    public List listar(String where, String orderBy, int cod_usuario, String mesEscolhido) throws SQLException {
-
-        List listaConteudos = new ArrayList();
-
-        String sql = "Select c.cod_conteudo, ch.cod_chave, u.cod_usuario, c.conteudo, c.observacao, c.chave_fk, ch.data, c.usuario_fk "
-                + " from Conteudos c inner join Chaves ch on c.chave_fk = ch.cod_chave "
-                + " inner join Usuarios u on c.usuario_fk = u.cod_usuario where u.cod_usuario = "+cod_usuario;
-
-        ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
-
-        while (lista.next()) {
-            listaConteudos.add(registroParaDTO(lista));
+    public ConteudoDTO selecionar(ConteudoDTO item) throws SQLException {
+        String sql = "SELECT * FROM Conteudos WHERE cod_conteudo=? AND chave_fk=? AND usuario_fk=?";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, item.getCodigoConteudo());
+            ps.setInt(2, item.getChaveDTO().getCodigoChave());
+            ps.setInt(3, item.getUsuarioDTO().getCodigoUsuario());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) throw new IllegalArgumentException("Conteúdo inexistente.");
+                return registroParaDTO(rs);
+            }
         }
-
-        return listaConteudos;
     }
 
-    /**
-     * Transfere dados do registro para o ConteudoDTO
-     * @param ResultSet - registro atual
-     * @return ConteudoDTO - objeto conteudo com os dados do registro
-     * @throws java.sql.SQLException
-     */
     private ConteudoDTO registroParaDTO(ResultSet conteudo) throws SQLException {
         ConteudoDTO conteudoDTO = new ConteudoDTO();
 
@@ -153,7 +110,7 @@ public class ConteudoDAO extends TabelaDAO {
      */
     private ConteudoDTO atualizar(ConteudoDTO conteudoDTO) throws SQLException {
         String sql = "UPDATE Conteudos SET "
-                + " conteudo=?, observacao=? WHERE cod_conteudo=?";
+                + " conteudo=?, observacao=? WHERE cod_conteudo=? AND chave_fk=? AND usuario_fk=?";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
@@ -162,6 +119,8 @@ public class ConteudoDAO extends TabelaDAO {
         argumento.setString(1, conteudoDTO.getConteudo());
         argumento.setString(2, conteudoDTO.getObservacao());
         argumento.setInt(3, conteudoDTO.getCodigoConteudo());
+        argumento.setInt(4, conteudoDTO.getChaveDTO().getCodigoChave());
+        argumento.setInt(5, conteudoDTO.getUsuarioDTO().getCodigoUsuario());
 
         argumento.executeUpdate();
 
@@ -177,11 +136,13 @@ public class ConteudoDAO extends TabelaDAO {
     public ConteudoDTO excluir(ConteudoDTO conteudoDTO) throws SQLException {
 
         String sql = "DELETE FROM Conteudos "
-                + " WHERE cod_conteudo=?";
+                + " WHERE cod_conteudo=? AND chave_fk=? AND usuario_fk=?";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
         argumento.setInt(1, conteudoDTO.getCodigoConteudo());
+        argumento.setInt(2, conteudoDTO.getChaveDTO().getCodigoChave());
+        argumento.setInt(3, conteudoDTO.getUsuarioDTO().getCodigoUsuario());
 
         argumento.executeUpdate();
 

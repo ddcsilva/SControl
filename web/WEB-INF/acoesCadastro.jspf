@@ -1,0 +1,17 @@
+<%@page pageEncoding="UTF-8" %>
+<div class="botoes">
+    <a class="retorno" href="Controller.fwk?_action=cadastro.${entidade}.Listar">Voltar</a>
+    <c:if test="${not propriaConta}">
+        <form method="post" action="Controller.fwk" onsubmit="return confirm('Confirma a alteração da situação deste cadastro?');">
+            <input type="hidden" name="_action" value="cadastro.${entidade}.AtivarDesativar"/>
+            <input type="hidden" name="${chave}" value="${codigo}"/>
+            <input type="hidden" name="novoEstado" value="${ativo ? 0 : 1}"/>
+            <input type="submit" value="${ativo ? 'Desativar' : 'Ativar'}"/>
+        </form>
+        <form method="post" action="Controller.fwk" onsubmit="return confirm('Confirma a exclusão deste cadastro?');">
+            <input type="hidden" name="_action" value="cadastro.${entidade}.Excluir"/>
+            <input type="hidden" name="${chave}" value="${codigo}"/>
+            <button type="submit" class="remover"><span aria-hidden="true">&times;</span> Excluir</button>
+        </form>
+    </c:if>
+</div>

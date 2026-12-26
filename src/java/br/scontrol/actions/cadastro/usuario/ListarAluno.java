@@ -11,7 +11,6 @@ import javax.servlet.http.HttpServletResponse;
 public class ListarAluno extends Action {
 
     private List listaAlunos = new ArrayList();
-    public String where = "";
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
@@ -22,17 +21,14 @@ public class ListarAluno extends Action {
 
         preencherListaAlunos(letra);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }
 
     private void preencherListaAlunos(String letra) {
 
-        if (letra == null) {
-        } else {
-            where = "and Usuario like ('" + letra + "%')";
-        }
+        String where = letra == null ? "" : "and nome like ('" + letra + "%')";
         UsuarioDAO usuarioDAO = new UsuarioDAO();
         try {
             listaAlunos = usuarioDAO.listarAlunos(where);

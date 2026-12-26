@@ -1,31 +1,19 @@
-function checa_seguranca(pass, campo){
-                var senha = document.getElementById(pass).value;
-                var entrada = 0;
-                var resultadoado;
+// O servidor valida a senha. A barra apenas orienta o preenchimento.
+function checa_seguranca(senha) {
+    var niveis = ["", "Muito baixa", "Baixa", "Boa", "Excelente"];
+    var barra = document.getElementById("barraSenha");
+    var texto = document.getElementById("nivelSenha");
+    var nivel = 0;
 
-                if(senha.length < 7){
-                                entrada = entrada - 1;
-                }
+    if (senha.length > 0) {
+        nivel = 1;
+        if (senha.length >= 7) nivel++;
+        if (/[a-z]/i.test(senha) && /[0-9]/.test(senha)) nivel++;
+        if (/\W/.test(senha)) nivel++;
+        if (senha.length < 4) nivel = 1;
+    }
 
-                if(!senha.match(/[a-z_]/i) || !senha.match(/[0-9]/)){
-                                entrada = entrada - 1;
-                }
-
-                if(!senha.match(/\W/)){
-                                entrada = entrada - 1;
-                }
-
-                if(entrada == 0){
-                                resultado = '<font color=\'#99C55D\'>EXCELENTE</font>';
-                } else if(entrada == -1){
-                                resultado = '<font color=\'#7F7FFF\'>BOM</font>';
-                } else if(entrada == -2){
-                                resultado = '<font color=\'#FF5F55\'>BAIXA</font>';
-                } else if(entrada == -3){
-                                resultado = '<font color=\'red\'>MUITO BAIXA</font>';
-                }
-
-                document.getElementById(campo).innerHTML = resultado;
-
-                return;
+    barra.className = "nivel" + nivel;
+    barra.style.width = (nivel * 25) + "%";
+    if (texto.innerHTML != niveis[nivel]) texto.innerHTML = niveis[nivel];
 }

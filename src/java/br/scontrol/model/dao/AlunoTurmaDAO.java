@@ -12,6 +12,19 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class AlunoTurmaDAO extends TabelaDAO {
+    /** Confere e bloqueia a matrícula até o fim do lançamento. */
+    public void confirmarMatricula(int aluno, int turma) throws SQLException {
+        String sql = "SELECT 1 FROM Alunos_Turmas a JOIN Usuarios u ON u.cod_usuario = a.usuario_fk "
+                + "WHERE a.usuario_fk = ? AND a.turma_fk = ? AND u.tipo = 3 AND u.ativo = 1 FOR UPDATE";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, aluno);
+            ps.setInt(2, turma);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) throw new IllegalArgumentException("Matrícula inválida.");
+            }
+        }
+    }
+
 
      /** Creates a new instance of AlunoTurmaDAO
         @param int - clausula order by
@@ -121,9 +134,13 @@ public class AlunoTurmaDAO extends TabelaDAO {
 
         String sql = "Select a.cod_alunos_turmas, u.nome, u.ativo, t.turma from Alunos_turmas a "
                 + "inner join Usuarios u on a.usuario_fk = u.cod_usuario "
-                + "inner join Turmas t on a.turma_fk = t.cod_turma where cod_usuario = " + where + " and u.ativo = 1 " + orderBy;
+                + "inner join Turmas t on a.turma_fk = t.cod_turma where (? IS NULL OR cod_usuario = ?) and u.ativo = 1 " + orderBy;
 
-        ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
+        PreparedStatement consulta = getDatabase().getInstance().prepareStatement(sql);
+        Integer codigo = "".equals(where) ? null : Integer.valueOf(where);
+        consulta.setObject(1, codigo);
+        consulta.setObject(2, codigo);
+        ResultSet lista = consulta.executeQuery();
 
         while (lista.next()) {
             listaAluno.add(registroParaDTO(lista));

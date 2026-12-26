@@ -1,0 +1,38 @@
+services:
+  db:
+    image: docker.io/library/mysql:5.7.44
+    command:
+      - --lower-case-table-names=1
+      - --character-set-server=latin1
+      - --collation-server=latin1_swedish_ci
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+    environment:
+      # Local development only: matches hardcoded legacy JDBC contract in Database.java (root with empty password)
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: scontrol
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - scontrol-db-data:/var/lib/mysql
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro,Z
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: "service:db"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  scontrol-db-data:

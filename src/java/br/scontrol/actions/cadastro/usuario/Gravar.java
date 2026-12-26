@@ -6,58 +6,41 @@ import br.scontrol.model.dto.UsuarioDTO;
 import br.scontrol.util.Utilitario;
 import br.scontrol.view.cadastro.usuario.UsuarioHelper;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class Gravar extends Action {
 
     private UsuarioHelper usuarioHelper = new UsuarioHelper();
-    int verifica = 0;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        UsuarioDAO usuarioDAO = new UsuarioDAO();
-        UsuarioDTO usuarioDTO = new UsuarioDTO();
-
-        setNextPage("Controller.fwk?_action=cadastro.usuario.Listar");
-
         formularioParaUsuarioDTO(request);
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuUsuario/formulario.jsp");
-        } else {
-            try {
-                usuarioDTO = usuarioDAO.verificar(getUsuarioHelper().getUsuarioDTO());
-            } catch (SQLException ex) {
-                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-            if (verifica != 1) {
-                if (usuarioDTO != null) {
-                    this.getErrors().add("Usuário ou Matrícula já cadastrado!");
-                    request.setAttribute("action", this);
-                    this.setNextPage("Controller.fwk?_action=HTML/menuUsuario/formulario.jsp");
-                } else {
-
-                    try {
-                        getUsuarioHelper().setUsuarioDTO(usuarioDAO.gravar(getUsuarioHelper().getUsuarioDTO()));
-                    } catch (SQLException ex) {
-                        ex.printStackTrace();
-                    }
-                }
-            } else {
-                try {
-                    getUsuarioHelper().setUsuarioDTO(usuarioDAO.gravar(getUsuarioHelper().getUsuarioDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
+        UsuarioDTO usuario = usuarioHelper.getUsuarioDTO();
+        UsuarioDAO dao = new UsuarioDAO();
+        try {
+            if (usuario.getCodigoUsuario() != -1) {
+                UsuarioDTO anterior = dao.selecionar(usuario);
+                if (anterior == null || (anterior.getTipoUsuario() == 1) != (usuario.getTipoUsuario() == 1))
+                    throw new IllegalArgumentException("Cadastro ou perfil inválido.");
+                if (anterior.getTipoUsuario() != usuario.getTipoUsuario() && dao.possuiVinculos(usuario.getCodigoUsuario())) {
+                    getErrors().add("Este usuário possui vínculos ou lançamentos. Mantenha o perfil original.");
+                    usuario.setTipoUsuario(anterior.getTipoUsuario());
                 }
             }
+            if (getErrorsSize() == 0 && dao.verificar(usuario) != null)
+                getErrors().add("Usuário ou Matrícula já cadastrado!");
+            if (getErrorsSize() > 0) {
+                request.setAttribute("action", this);
+                return usuario.getCodigoUsuario() == -1
+                        ? "HTML/menuUsuario/formulario.jsp" : "HTML/menuUsuario/formularioAlterar.jsp";
+            }
+            dao.gravar(usuario);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Não foi possível gravar o usuário.", ex);
         }
-
+        setNextPage("Controller.fwk?_action=cadastro.usuario.Listar");
         return getNextPage();
     }
 
@@ -65,7 +48,6 @@ public class Gravar extends Action {
         UsuarioDTO usuarioDTO = getUsuarioHelper().getUsuarioDTO();
 
         String confirmaSenha = request.getParameter("confirmaSenha");
-        boolean ativo = (request.getParameter("ativo") != null && request.getParameter("ativo").equals("1") ? true : false);
 
         usuarioDTO.setCodigoUsuario(Integer.parseInt(request.getParameter("cod_usuario")));
 
@@ -76,15 +58,15 @@ public class Gravar extends Action {
             getErrors().add("Campo USUARIO deve conter mais de 3 caracteres");
         }
 
-        verifica = (Integer.parseInt(request.getParameter("codigoModificacao")));
 
         usuarioDTO.setSenha(request.getParameter("senha"));
         if (Utilitario.isEmpty(usuarioDTO.getSenha())) {
-            getErrors().add("Campo SENHA é obrigatório");
+            if (usuarioDTO.getCodigoUsuario() == -1) getErrors().add("Campo SENHA é obrigatório");
+            else usuarioDTO.setSenha("");
         } else if (usuarioDTO.getSenha().length() <= 3) {
             getErrors().add("Campo SENHA deve conter mais de 3 caracteres");
         }
-        if (confirmaSenha.compareTo(usuarioDTO.getSenha()) != 0) {
+        if (confirmaSenha == null || !confirmaSenha.equals(usuarioDTO.getSenha())) {
             getErrors().add("O Campo CONFIRMA SENHA está diferente de SENHA");
         }
         usuarioDTO.setNome(request.getParameter("nome"));
@@ -95,12 +77,20 @@ public class Gravar extends Action {
         }
         usuarioDTO.setMatricula(request.getParameter("matricula"));
         if (Utilitario.isEmpty(usuarioDTO.getMatricula())) {
-            getErrors().add("Campo MATRICULA é obrigatório");
+            getErrors().add("Informe a matrícula.");
+        } else if (usuarioDTO.getCodigoUsuario() == -1 && !usuarioDTO.getMatricula().matches("[0-9]{1,10}")) {
+            getErrors().add("Informe a matrícula com até 10 números.");
         }
 
-        usuarioDTO.setTipoUsuario(Integer.parseInt(request.getParameter("tipoUsuario")));
+        int tipo = Integer.parseInt(request.getParameter("tipoUsuario"));
+        if (tipo < 1 || tipo > 3 || (tipo == 1 && usuarioDTO.getCodigoUsuario() == -1))
+            throw new IllegalArgumentException("Perfil inválido.");
+        usuarioDTO.setTipoUsuario(tipo);
 
-        usuarioDTO.setAtivo(ativo);
+        UsuarioDTO administrador = (UsuarioDTO) request.getSession().getAttribute("user");
+        usuarioDTO.setAtivo(usuarioDTO.getCodigoUsuario() == -1
+                || usuarioDTO.getCodigoUsuario() == administrador.getCodigoUsuario()
+                || "1".equals(request.getParameter("ativo")));
     }
 
     public UsuarioHelper getUsuarioHelper() {

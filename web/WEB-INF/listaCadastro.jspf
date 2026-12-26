@@ -1,0 +1,11 @@
+<%@page pageEncoding="UTF-8" %>
+<div class="botoes">
+    <c:if test="${not vinculos}"><a class="botao retorno" href="Controller.fwk?_action=cadastro.${entidade}.Inserir">Novo</a></c:if>
+    <a href="Controller.fwk?_action=HTML/menuAdministrador/${vinculos ? 'vinculos' : 'cadastros'}.jsp">Voltar</a>
+</div>
+<div class="alfabeto">
+    <a href="Controller.fwk?_action=cadastro.${listagem}" title="Todos os registros" ${empty param.letra ? 'aria-current="true"' : ''}>#</a>
+    <c:forTokens items="A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z" delims="," var="letra">
+        <a href="Controller.fwk?_action=cadastro.${listagem}&amp;letra=${letra}" ${letra == param.letra ? 'aria-current="true"' : ''}>${letra}</a>
+    </c:forTokens>
+</div>

@@ -11,19 +11,17 @@ import javax.servlet.http.HttpServletResponse;
 public class ConsultarNota extends Action {
     private UsuarioDTO usuarioDTO;
     private List notas;
-    private int modulo;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        modulo = Integer.parseInt(request.getParameter("modulo"));
         usuarioDTO =  (UsuarioDTO) request.getSession().getAttribute("user");
         
         setNextPage("HTML/menuAluno/listar.jsp");
 
         preencherListaCursos();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }
@@ -31,7 +29,7 @@ public class ConsultarNota extends Action {
     private void preencherListaCursos() {
         NotaDAO notaDAO = new NotaDAO();
         try {
-            notas = notaDAO.selecionarLista(usuarioDTO.getCodigoUsuario(), modulo);
+            notas = notaDAO.selecionarLista(usuarioDTO.getCodigoUsuario());
         } catch (SQLException ex) {
             ex.printStackTrace();
         }

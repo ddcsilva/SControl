@@ -2,47 +2,21 @@ package br.scontrol.actions.cadastro.modulo;
 
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.ModuloDAO;
-import br.scontrol.model.dto.*;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class AtivarDesativar extends Action {
-
-    private ModuloDTO moduloDTO = null;
-    private ModuloDAO moduloDAO = new ModuloDAO();
-    private int strAtivo;
-    private boolean strAtivo2;
-    private String strMensagem;
-
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
-
-        setNextPage("Controller.fwk?_action=cadastro.modulo.Listar");
-
-        moduloDTO = (ModuloDTO) request.getSession().getAttribute("moduloDTO");
-
-        if (moduloDTO.isAtivo()) {
-            strAtivo = 0;
-            strAtivo2 = true;
-        } else {
-            strAtivo = 1;
-            strAtivo2 = false;
-        }
-
+        int codigo = Integer.parseInt(request.getParameter("codigoModulo"));
+        int ativo = Integer.parseInt(request.getParameter("novoEstado"));
+        if (ativo != 0 && ativo != 1) throw new IllegalArgumentException("Estado inválido.");
         try {
-            moduloDAO.atualizar(moduloDTO.getCodigoModulo(), strAtivo);
-            moduloDTO.setAtivo(strAtivo2);
-
+            new ModuloDAO().atualizar(codigo, ativo);
         } catch (SQLException ex) {
-            Logger.getLogger(AtivarDesativar.class.getName()).log(Level.SEVERE, null, ex);
+            throw new IllegalStateException("Não foi possível atualizar o cadastro.", ex);
         }
-
-        this.getErrors().add(strMensagem);
-        //request.setAttribute("action", this);
-
-        return getNextPage();
+        return "Controller.fwk?_action=cadastro.modulo.Listar";
     }
 }

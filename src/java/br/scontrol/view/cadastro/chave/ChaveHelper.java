@@ -24,6 +24,10 @@ public class ChaveHelper {
     private ChaveDTO chaveDTO;
     private UsuarioDTO usuarioDTO;
 
+    public void setUsuarioDTO(UsuarioDTO usuarioDTO) {
+        this.usuarioDTO = usuarioDTO;
+    }
+
     public Collection getOpcoesTurma() throws SQLException {
         TurmaDAO turmaDAO = new TurmaDAO();
         Iterator lista = turmaDAO.listar("").iterator();
@@ -39,7 +43,7 @@ public class ChaveHelper {
 
     public Collection getOpcoesListarTurma() throws SQLException {
         TurmaDAO turmaDAO = new TurmaDAO();
-        Iterator lista = turmaDAO.listarTurmas("").iterator();
+        Iterator lista = turmaDAO.listarTurmaProfessor(String.valueOf(usuarioDTO.getCodigoUsuario())).iterator();
         List opcoes = new ArrayList();
         TurmaDTO turmaDTO = null;
         while (lista.hasNext()) {

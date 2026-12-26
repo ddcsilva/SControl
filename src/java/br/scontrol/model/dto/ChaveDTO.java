@@ -10,6 +10,12 @@ public class ChaveDTO {
     private TurmaDTO turmaDTO;
     private CursoDTO cursoDTO;
     private Timestamp data;
+    private boolean conteudo, frequencia;
+
+    public boolean isConteudo() { return conteudo; }
+    public void setConteudo(boolean valor) { conteudo = valor; }
+    public boolean isFrequencia() { return frequencia; }
+    public void setFrequencia(boolean valor) { frequencia = valor; }
 
     public int getCodigoChave() {
         return codigoChave;

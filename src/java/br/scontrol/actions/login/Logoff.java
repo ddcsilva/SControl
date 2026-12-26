@@ -14,9 +14,7 @@ public class Logoff extends Action {
 
         setNextPage("Controller.fwk?_action=HTML/login/login.jsp");
 
-        request.getSession().setAttribute("action", this);
-        request.getSession().removeAttribute("sessaoUsuarioLogado");
-        
+        if (request.getSession(false) != null) request.getSession(false).invalidate();
         return getNextPage();
     }
 

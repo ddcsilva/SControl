@@ -1,0 +1,51 @@
+<%@page pageEncoding="UTF-8" %>
+<c:set var="turmas" value="${opcoes.opcoesListarTurma}"/>
+<c:set var="turma" value="${empty param.turma ? filtro.turma : param.turma}"/>
+<c:set var="modulo" value="${empty param.modulo ? filtro.modulo : param.modulo}"/>
+<c:set var="disciplina" value="${empty param.disciplina ? filtro.disciplina : param.disciplina}"/>
+<c:if test="${empty turmas}"><p>Nenhuma turma vinculada a este professor.</p></c:if>
+<div class="selecao">
+    <label><span>Turma</span>
+        <select name="turma" required="required">
+            <option value="">Selecione a turma</option>
+            <c:forEach items="${turmas}" var="op">
+                <c:if test="${turma == op.value}"><c:set var="nomeTurma" value="${op.label}"/></c:if>
+                <option value="${op.value}" ${turma == op.value ? 'selected="selected"' : ''}><c:out value="${op.label}"/></option>
+            </c:forEach>
+        </select>
+    </label>
+    <label><span>Módulo</span>
+        <select name="modulo" ${nova ? 'required="required"' : ''}>
+            <option value="">${nova ? 'Selecione o módulo' : 'Todos'}</option>
+            <c:forEach items="${opcoes.opcoesListarModulo}" var="op">
+                <c:if test="${modulo == op.value}"><c:set var="nomeModulo" value="${op.label}"/></c:if>
+                <option value="${op.value}" ${modulo == op.value ? 'selected="selected"' : ''}><c:out value="${op.label}"/></option>
+            </c:forEach>
+        </select>
+    </label>
+    <label><span>Disciplina</span>
+        <select name="disciplina" ${nova ? 'required="required"' : ''}>
+            <option value="">${nova ? 'Selecione a disciplina' : 'Todas'}</option>
+            <c:forEach items="${opcoes.opcoesListarDisciplina}" var="op">
+                <c:if test="${disciplina == op.value}"><c:set var="nomeDisciplina" value="${op.label}"/></c:if>
+                <option value="${op.value}" ${disciplina == op.value ? 'selected="selected"' : ''}><c:out value="${op.label}"/></option>
+            </c:forEach>
+        </select>
+    </label>
+</div>
+<div class="datas">
+    <c:forEach var="campo" items="${nova ? 'data' : 'dataInicial,dataFinal'}">
+        <c:set var="rotulo" value="${nova ? 'Data da aula' : campo == 'dataInicial' ? 'Data inicial' : 'Data final'}"/>
+        <div class="campo-data">
+            <label for="${campo}">${rotulo}</label>
+            <input type="text" name="${campo}" id="${campo}" size="11" maxlength="10" placeholder="dd/mm/aaaa"
+                   value="${fn:escapeXml(empty param[campo] ? param.data : param[campo])}" ${nova ? 'required="required"' : ''}/>
+            <button type="button" id="cal_${campo}" class="calendario" title="Escolher data">
+                <img src="include/jscalendar-0.9.3/img.gif" alt="Calendário - ${rotulo}"/>
+            </button>
+        </div>
+        <script type="text/javascript">
+            Calendar.setup({inputField:"${campo}", ifFormat:"dd/mm/y", button:"cal_${campo}", singleClick:true});
+        </script>
+    </c:forEach>
+</div>

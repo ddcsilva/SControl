@@ -1,0 +1,9 @@
+<tr>
+    <td align="right"><label for="ativo">Ativo:</label></td>
+    <td>
+        <input type="checkbox" id="ativo" name="ativo" value="1"
+               <c:if test="${registro.ativo}">checked="checked"</c:if>
+               <c:if test="${propriaConta}">disabled="disabled"</c:if> />
+        <c:if test="${propriaConta}">Sua conta</c:if>
+    </td>
+</tr>

@@ -12,6 +12,44 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class CursoDisciplinaDAO extends TabelaDAO {
+    public boolean vinculada(int curso, int disciplina) throws SQLException {
+        String sql = "SELECT 1 FROM Cursos_Disciplinas cd "
+                + "JOIN Cursos c ON c.cod_curso = cd.curso_fk "
+                + "JOIN Disciplinas d ON d.cod_disciplina = cd.disciplina_fk "
+                + "WHERE cd.curso_fk = ? AND cd.disciplina_fk = ? AND c.ativo = 1 AND d.ativo = 1";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, curso);
+            ps.setInt(2, disciplina);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public boolean disponivel(CursoDisciplinaDTO vinculo) throws SQLException {
+        String sql = "SELECT 1 FROM Cursos c, Disciplinas d WHERE c.cod_curso=? "
+                + "AND d.cod_disciplina=? AND c.ativo=1 AND d.ativo=1 FOR UPDATE";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, vinculo.getCursoDTO().getCodigoCurso());
+            ps.setInt(2, vinculo.getDisciplinaDTO().getCodigoDisciplina());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public boolean existe(CursoDisciplinaDTO vinculo) throws SQLException {
+        String sql = "SELECT 1 FROM Cursos_disciplinas WHERE curso_fk=? AND disciplina_fk=? AND cod_cursos_disciplinas<>?";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, vinculo.getCursoDTO().getCodigoCurso());
+            ps.setInt(2, vinculo.getDisciplinaDTO().getCodigoDisciplina());
+            ps.setInt(3, vinculo.getCodigoCursoDisciplina());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
 
     /** Creates a new instance of CursoDisciplinaDTO
         @param int - clausula order by
@@ -30,9 +68,9 @@ public class CursoDisciplinaDAO extends TabelaDAO {
      **/
     public CursoDisciplinaDTO selecionar(CursoDisciplinaDTO cursoDisciplinaDTO) throws SQLException {
 
-        String sql = "Select cd.curso_fk, cd.disciplina_fk from Cursos_disciplinas cd "
+        String sql = "Select cd.cod_cursos_disciplinas, cr.curso, d.disciplina from Cursos_disciplinas cd "
                 + " inner join Cursos cr on cd.curso_fk = cr.cod_curso "
-                + " inner join Disciplinas d on cd.disciplina_fk = d.cod_disciplina where cd.curso_fk = ? ";
+                + " inner join Disciplinas d on cd.disciplina_fk = d.cod_disciplina where cd.cod_cursos_disciplinas = ? ";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
@@ -121,9 +159,13 @@ public class CursoDisciplinaDAO extends TabelaDAO {
 
         String sql = "Select cd.cod_cursos_disciplinas, cr.curso, cr.ativo, d.disciplina from Cursos_disciplinas cd "
                 + "inner join Cursos cr on cd.curso_fk = cr.cod_curso "
-                + "inner join Disciplinas d on cd.disciplina_fk = d.cod_disciplina where cod_curso = " + where + " and cr.ativo = 1 " + orderBy;
+                + "inner join Disciplinas d on cd.disciplina_fk = d.cod_disciplina where (? IS NULL OR cod_curso = ?) and cr.ativo = 1 " + orderBy;
 
-        ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
+        PreparedStatement consulta = getDatabase().getInstance().prepareStatement(sql);
+        Integer codigo = "".equals(where) ? null : Integer.valueOf(where);
+        consulta.setObject(1, codigo);
+        consulta.setObject(2, codigo);
+        ResultSet lista = consulta.executeQuery();
 
         while (lista.next()) {
             listaCursoDisciplinas.add(registroParaDTO(lista));

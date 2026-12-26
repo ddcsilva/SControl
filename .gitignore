@@ -1,153 +1,82 @@
-# =============================================================================
-# Gitignore para Projeto Java Web Legado (NetBeans + Ant)
-# =============================================================================
-
-# Diretórios de build e distribuição
+# Compilação, bibliotecas e relatórios gerados
 /build/
 /dist/
 /target/
-
-# Arquivos compilados Java
+/javadoc/
+/docs/generated/
 *.class
 *.jar
 *.war
 *.ear
 *.nar
-
-# Logs
-*.log
+/web/Relatorio*.pdf
 logs/
+*.log
+temp/
+work/
 
-# NetBeans específico
-/nbproject/private/
+# Testes e cache local
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+.venv/
+
+# Configuração e dados locais
+.env
+.env.*
+!.env.example
+local.properties
+config/local/
+credentials.properties
+database.properties
+*.h2.db
+*.trace.db
+.profile
+.bashrc_local
+
+# Editores e ferramentas Java
+nbproject/
 /nbbuild/
 /nbdist/
 /nbactions.xml
 .nb-gradle/
-
-# IDEs
-# NetBeans
-nbproject/
-!nbproject/project.xml
-!nbproject/project.properties
-!nbproject/build-impl.xml
-
-# IntelliJ IDEA
 .idea/
 *.iws
 *.iml
 *.ipr
-
-# Eclipse
 .project
 .classpath
 .metadata/
 .settings/
 bin/
-
-# Visual Studio Code
 .vscode/
-
-# =============================================================================
-# Sistema Operacional
-# =============================================================================
-
-# Windows
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-._*
-
-# Linux
-*~
-.directory
-
-# =============================================================================
-# Dependências e Cache
-# =============================================================================
-
-# Maven (caso seja usado no futuro)
 .m2/
-
-# Gradle
 .gradle/
-
-# Ivy (caso use Ivy para dependências)
 ivy-cache/
+domain1/
+standalone/deployments/
 
-# =============================================================================
-# Arquivos temporários e de backup
-# =============================================================================
-
-# Arquivos temporários
+# Pacotes de preservação, cópias e temporários
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.bak
+*.backup
+*.orig
 *.tmp
 *.temp
 *.swp
 *.swo
 *~
-
-# Backups
-*.bak
-*.backup
-*.orig
-
-# =============================================================================
-# Servidor de Aplicação
-# =============================================================================
-
-# Tomcat
-work/
-temp/
-
-# GlassFish
-domain1/
-
-# JBoss/WildFly
-standalone/deployments/
-
-# =============================================================================
-# Banco de Dados
-# =============================================================================
-
-# Derby/JavaDB
-derby.log
-
-# H2
-*.h2.db
-*.trace.db
-
-# =============================================================================
-# Arquivos de configuração específicos do ambiente
-# =============================================================================
-
-# Configurações locais
-local.properties
-config/local/
-
-# Credenciais
-credentials.properties
-database.properties
-
-# =============================================================================
-# Outros
-# =============================================================================
-
-# Arquivos grandes que não devem estar no repositório
-*.zip
-*.rar
-*.7z
-*.tar.gz
-
-# Documentação gerada
-/javadoc/
-/docs/generated/
-
-# Profiles do usuário
-.profile
-.bashrc_local
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.directory

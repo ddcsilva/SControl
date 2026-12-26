@@ -18,10 +18,12 @@ public class ValidarLogin extends Action {
         usuarioDTO.setUsuario(request.getParameter("usuario"));
         usuarioDTO.setSenha(request.getParameter("senha"));
 
+        if (request.getSession(false) != null) request.getSession(false).invalidate();
         validaLogin();
 
-        if (usuarioDTO == null) {
-            getErrors().add("Usuario ou Senha inválidos");
+        if (usuarioDTO == null || usuarioDTO.getTipoUsuario() < 1 || usuarioDTO.getTipoUsuario() > 3) {
+            usuarioDTO = null;
+            getErrors().add("Usuário ou senha inválidos.");
             setNextPage("Controller.fwk?_action=/HTML/login/login.jsp");
         } else {
             if (usuarioDTO.getTipoUsuario() == 1) {
@@ -32,12 +34,13 @@ public class ValidarLogin extends Action {
                 setNextPage("Controller.fwk?_action=/HTML/menuAluno/aluno.jsp");
             }
 
+            usuarioDTO.setSenha(null);
+            request.getSession().setAttribute("sessaoUsuarioLogado", "");
             request.getSession().setAttribute("usuarioDTO", this.getUsuarioDTO());
             request.getSession().setAttribute("sessaoUsuarioCodigo", this.getUsuarioDTO().getCodigoUsuario());
         }
-        request.getSession().setAttribute("sessaoUsuarioLogado", "");
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
         request.getSession().setAttribute("user", this.getUsuarioDTO());
         return getNextPage();
     }
@@ -46,7 +49,7 @@ public class ValidarLogin extends Action {
         try {
             usuarioDTO = usuarioDAO.validarLogin(usuarioDTO.getUsuario(), usuarioDTO.getSenha());
         } catch (SQLException ex) {
-            getErrors().add("Problemas de conexão com o Banco de Dados! (" + ex.getMessage() + ")");
+            getErrors().add("Problemas de conexão com o Banco de Dados!");
             usuarioDTO = null;
         }
     }

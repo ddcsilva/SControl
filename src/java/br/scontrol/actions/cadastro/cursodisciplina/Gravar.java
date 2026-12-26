@@ -1,5 +1,6 @@
 package br.scontrol.actions.cadastro.cursodisciplina;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.CursoDisciplinaDAO;
 import br.scontrol.model.dto.CursoDisciplinaDTO;
@@ -14,62 +15,35 @@ public class Gravar extends Action {
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
-
-        setNextPage("Controller.fwk?_action=cadastro.cursodisciplina.ListarCurso");
+        Vinculo.curso(request, "curso");
 
         formularioParaCursoDisciplinaDTO(request);
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuCursoDisciplina/formulario.jsp");
-        } else {
-                gravarCursoDisciplina();
-
-                 }
-
-        return getNextPage();
-    }
-//            try {
-//                cursoDisciplinaDTO = cursoDisciplinaDAO.verificar(getCursoDisciplinaHelper().getCursoDisciplinaDTO());
-//            } catch (SQLException ex) {
-//                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-//            }
-//            if (cursoDisciplinaDTO != null) {
-//                this.getErrors().add("Turma já cadastrada!");
-//                request.setAttribute("action", this);
-//                this.setNextPage("Controller.fwk?_action=HTML/menuCursoDisciplina/formulario.jsp");
-//            } else {
-//
-//                try {
-//                    getCursoDisciplinaHelper().setCursoDisciplinaDTO(cursoDisciplinaDAO.gravar(getCursoDisciplinaHelper().getCursoDisciplinaDTO()));
-//                } catch (SQLException ex) {
-//                    ex.printStackTrace();
-//                }
-//            }
-//        }
-     private void gravarCursoDisciplina() {
-
-        CursoDisciplinaDAO cursoDisciplinaDAO = new CursoDisciplinaDAO();
+        CursoDisciplinaDTO vinculo = cursoDisciplinaHelper.getCursoDisciplinaDTO();
+        CursoDisciplinaDAO dao = new CursoDisciplinaDAO();
         try {
-            getCursoDisciplinaHelper().setCursoDisciplinaDTO(cursoDisciplinaDAO.gravar(getCursoDisciplinaHelper().getCursoDisciplinaDTO()));
+            dao.transacao(() -> {
+                if (!dao.disponivel(vinculo))
+                    getErrors().add("Selecione um curso e uma disciplina ativos.");
+                else if (dao.existe(vinculo))
+                    getErrors().add("Disciplina já vinculada ao curso.");
+                else
+                    dao.inserir(vinculo);
+            });
+            if (getErrorsSize() > 0) {
+                request.setAttribute("action", this);
+                return "HTML/menuCursoDisciplina/formulario.jsp";
+            }
+            return Vinculo.listaCursos(request);
         } catch (SQLException ex) {
-            ex.printStackTrace();
+            throw new IllegalStateException("Erro ao vincular a disciplina.", ex);
         }
     }
 
-        private void formularioParaCursoDisciplinaDTO(HttpServletRequest request) {
-            
-        CursoDisciplinaDTO cursoDisciplinaDTO = getCursoDisciplinaHelper().getCursoDisciplinaDTO();
-
-        cursoDisciplinaDTO.setCodigoCursoDisciplina(Integer.parseInt(request.getParameter("codigoCursoDisciplina")));
-
-        cursoDisciplinaDTO.getCursoDTO().setCodigoCurso(Integer.parseInt(request.getParameter("curso")));
-
-        cursoDisciplinaDTO.getDisciplinaDTO().setCodigoDisciplina(Integer.parseInt(request.getParameter("disciplina")));
-//        if (cursoDisciplinaDTO.getDisciplinaDTO().getCodigoDisciplina() == -1) {
-//            getErrors().add("Campo Disciplina é obrigatório");
-//        }
-
+    private void formularioParaCursoDisciplinaDTO(HttpServletRequest request) {
+        CursoDisciplinaDTO vinculo = cursoDisciplinaHelper.getCursoDisciplinaDTO();
+        vinculo.setCodigoCursoDisciplina(-1);
+        vinculo.getCursoDTO().setCodigoCurso(Integer.parseInt(request.getParameter("curso")));
+        vinculo.getDisciplinaDTO().setCodigoDisciplina(Integer.parseInt(request.getParameter("disciplina")));
     }
 
     public CursoDisciplinaHelper getCursoDisciplinaHelper() {

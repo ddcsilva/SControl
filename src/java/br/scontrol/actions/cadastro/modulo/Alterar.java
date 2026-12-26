@@ -21,7 +21,7 @@ public class Alterar extends Action {
 
         selecionarModulo();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

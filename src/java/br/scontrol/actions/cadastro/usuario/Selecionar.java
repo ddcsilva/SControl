@@ -21,8 +21,8 @@ public class Selecionar extends Action {
 
         selecionarUsuario();
 
-        request.getSession().setAttribute("action", this);
-        request.getSession().setAttribute("usuarioDTO", getUsuarioHelper().getUsuarioDTO());
+        request.setAttribute("action", this);
+        request.setAttribute("usuarioDTO", getUsuarioHelper().getUsuarioDTO());
 
         return getNextPage();
     }

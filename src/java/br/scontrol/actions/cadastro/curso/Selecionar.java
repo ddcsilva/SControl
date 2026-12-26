@@ -20,8 +20,8 @@ public class Selecionar extends Action {
         getCursoHelper().getCursoDTO().setCodigoCurso(codigoCurso);
 
         selecionarCurso();
-        request.getSession().setAttribute("cursoDTO", getCursoHelper().getCursoDTO());
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("cursoDTO", getCursoHelper().getCursoDTO());
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

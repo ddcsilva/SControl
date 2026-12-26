@@ -1,0 +1,33 @@
+<%@page pageEncoding="UTF-8" %>
+<c:choose>
+    <c:when test="${empty aulas}"><p class="vazio">Nenhuma aula encontrada para os filtros selecionados.</p></c:when>
+    <c:otherwise>
+        <div class="tabela">
+            <table class="grade" id="aulas">
+                <thead><tr><th>Código</th><th>Data</th><th>Turma</th><th class="modulo">Módulo</th><th>Disciplina</th><th>Conteúdo</th><th>Frequência</th><th>Ações</th></tr></thead>
+                <tbody>
+                <c:forEach items="${aulas}" var="a">
+                    <tr>
+                        <td>${a.codigoChave}</td>
+                        <td><fmt:formatDate value="${a.data}" pattern="dd/MM/yyyy"/></td>
+                        <td><c:out value="${a.turmaDTO.turma}"/></td>
+                        <td class="modulo"><c:out value="${a.moduloDTO.modulo}"/></td>
+                        <td><c:out value="${a.disciplinaDTO.disciplina}"/><small><c:out value="${a.moduloDTO.modulo}"/></small></td>
+                        <td class="${a.conteudo ? 'lancada' : 'pendente'}">${a.conteudo ? 'Cadastrado' : 'Pendente'}</td>
+                        <td class="${a.frequencia ? 'lancada' : 'pendente'}">${a.frequencia ? 'Lançada' : 'Pendente'}</td>
+                        <td class="acoes"><a class="botao" href="Controller.fwk?_action=cadastro.chave.Visualizar&amp;codigoChave=${a.codigoChave}${fn:escapeXml(contexto)}">Visualizar</a>
+                            <a class="botao" href="Controller.fwk?_action=cadastro.chave.Alterar&amp;codigoChave=${a.codigoChave}${fn:escapeXml(contexto)}">Editar</a></td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
+        </div>
+        <c:if test="${paginas > 1}">
+            <div class="paginas">
+                <c:if test="${pagina > 1}"><a class="botao" href="Controller.fwk?_action=cadastro.chave.Listar${fn:escapeXml(consulta)}&amp;pagina=${pagina-1}">Anterior</a></c:if>
+                Página ${pagina} de ${paginas}
+                <c:if test="${pagina < paginas}"><a class="botao" href="Controller.fwk?_action=cadastro.chave.Listar${fn:escapeXml(consulta)}&amp;pagina=${pagina+1}">Próxima</a></c:if>
+            </div>
+        </c:if>
+    </c:otherwise>
+</c:choose>

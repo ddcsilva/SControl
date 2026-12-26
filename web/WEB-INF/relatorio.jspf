@@ -1,0 +1,48 @@
+<%@page pageEncoding="UTF-8" %>
+<div class="resumo">
+    <h2>
+        <c:out value="${nomeTurma}"/>
+        <span><c:out value="${nomeModulo}" default="Todos os módulos"/> · <c:out value="${nomeDisciplina}" default="Todas as disciplinas"/></span>
+    </h2>
+    <p>Período
+        <strong><c:choose>
+            <c:when test="${empty filtro.inicial and empty filtro.termino}">Todas as datas</c:when>
+            <c:when test="${empty filtro.inicial}">Até ${filtro.termino}</c:when>
+            <c:when test="${empty filtro.termino}">A partir de ${filtro.inicial}</c:when>
+            <c:when test="${filtro.inicial == filtro.termino}">${filtro.inicial}</c:when>
+            <c:otherwise>${filtro.inicial} a ${filtro.termino}</c:otherwise>
+        </c:choose></strong>
+    </p>
+</div>
+<c:if test="${pendentes > 0}"><p class="pendente">Aulas com frequência pendente (${pendentes}) ficam fora do cálculo.</p></c:if>
+<div class="tabela">
+    <table class="grade" id="relatorio" aria-label="Frequência por aluno e disciplina">
+        <thead>
+            <tr>
+                <th scope="col">Matrícula</th>
+                <th scope="col">Aluno</th>
+                <th scope="col" class="modulo">Módulo</th>
+                <th scope="col">Disciplina</th>
+                <th scope="col">Aulas</th>
+                <th scope="col">Presenças</th>
+                <th scope="col">Faltas</th>
+                <th scope="col">Frequência</th>
+            </tr>
+        </thead>
+        <tbody>
+        <c:forEach items="${linhas}" var="r">
+            <tr>
+                <td><c:out value="${r.usuario.matricula}"/></td>
+                <td><c:out value="${r.usuario.nome}"/></td>
+                <td class="modulo"><c:out value="${r.modulo}"/></td>
+                <td><c:out value="${r.disciplina}"/><small><c:out value="${r.modulo}"/></small></td>
+                <td>${r.totalAula}</td>
+                <td>${r.presenca}</td>
+                <td>${r.faltas}</td>
+                <td><c:if test="${r.totalAula > 0}"><c:set var="taxa" value="${100 * r.presenca / r.totalAula}"/><span class="escala" aria-hidden="true"><span style="width: ${taxa}%"></span></span><fmt:formatNumber value="${taxa}" pattern="0.#"/>%</c:if></td>
+            </tr>
+        </c:forEach>
+        </tbody>
+    </table>
+</div>
+<c:if test="${empty linhas}"><p class="vazio">Nenhuma frequência lançada para os filtros selecionados.</p></c:if>

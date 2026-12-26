@@ -20,8 +20,8 @@ public class Selecionar extends Action {
         getTurmaHelper().getTurmaDTO().setCodigoTurma(codigoTurma);
 
         selecionaDisciplina();
-        request.getSession().setAttribute("turmaDTO", getTurmaHelper().getTurmaDTO());
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("turmaDTO", getTurmaHelper().getTurmaDTO());
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

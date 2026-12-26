@@ -22,7 +22,7 @@ public class Listar extends Action {
 
         preencherListaDisciplinas(letra);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

@@ -14,7 +14,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
+        <%@include file="/WEB-INF/estilo.jspf" %></head>
     <body>
         <!-- topo -->
         <div id="logo"><a href="#">S-Control</a></div>
@@ -23,14 +23,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuAluno/aluno.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAluno/selecao.jsp">Consultas</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAluno/suporte.jsp">Suporte</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- main -->
         <div id="content">
@@ -45,10 +38,11 @@
                         <div id="text_top_right"></div>
                     </div>
                     <div id="text_body">
-                        <center><h1>Painel de Consulta</h1>
-                            <p>Escolha as opções abaixo:</p>
-                            <p><a href="Controller.fwk?_action=cadastro.alunonota.ListarModulos"><img alt="Turmas" src="imagens/consultar_notas.gif" border="0" /></a></p>
-                            <p><a href="Controller.fwk?_action=cadastro.alunofalta.ListarModulos"><img alt="Turmas" src="imagens/consultar_faltas.gif" border="0" /></a></p></center>
+                        <h1>Painel de Consulta</h1>
+                        <div class="opcoes consultas">
+                            <a href="Controller.fwk?_action=cadastro.alunonota.ConsultarNota">Minhas Notas</a>
+                            <a href="Controller.fwk?_action=cadastro.alunofalta.ListarModulos">Minhas Faltas</a>
+                        </div>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">

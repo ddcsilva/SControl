@@ -1,4 +1,4 @@
-<%@page contentType="text/html" pageEncoding="ISO-8859-1"%>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
@@ -8,7 +8,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
+        <%@include file="/WEB-INF/estilo.jspf" %></head>
     <body>
         <!-- topo -->
         <div id="logo"><a href="#">S-Control</a></div>
@@ -36,7 +36,7 @@
                         <form action="Controller.fwk?_action=login.Logoff" method="post" name="frmErro">
                             <table align="center" border=0 cellspacing="2" cellpadding="5">
                                 <tr>
-                                    <th><font face="Verdana" size="2" color="#FF4500">Usu·rio n„o logado, clique no bot„o para realizar o acesso</font></th>
+                                    <th>Sua sess√£o terminou. Entre novamente para continuar.</th>
                                 </tr>
                                 <tr>
                                     <th><input type="submit" value="Acessar" /></th>

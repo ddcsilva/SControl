@@ -1,0 +1,32 @@
+<%@page pageEncoding="UTF-8" %>
+<h1>${consulta ? 'Consultar Notas' : 'Lançar Notas'}</h1>
+<c:choose>
+    <c:when test="${empty action.listaNotas}">
+        <c:if test="${consulta}"><p class="vazio">Nenhuma nota encontrada.</p></c:if>
+    </c:when>
+    <c:otherwise>
+        <table class="grade lista escolar">
+            <tr>
+                <c:if test="${consulta}"><th class="acoes">Ações</th></c:if>
+                <th>Aluno</th><th>Curso</th><th>Disciplina</th><th>Turma</th><th>Nota</th>
+            </tr>
+            <c:forEach items="${action.listaNotas}" var="n">
+                <tr class="registro">
+                    <c:if test="${consulta}"><td class="acoes"><a class="botao" href="Controller.fwk?_action=cadastro.nota.Alterar&amp;codigoNota=${n.codigoNota}">Editar</a></td></c:if>
+                    <td><c:out value="${n.usuarioDTO.nome}"/></td>
+                    <td><c:out value="${n.cursoDTO.curso}"/></td>
+                    <td><c:out value="${n.disciplinaDTO.disciplina}"/></td>
+                    <td><c:out value="${n.turmaDTO.turma}"/></td>
+                    <td><c:out value="${n.nota}"/></td>
+                </tr>
+            </c:forEach>
+        </table>
+    </c:otherwise>
+</c:choose>
+<form action="Controller.fwk" method="post">
+    <input type="hidden" name="_action" value="cadastro.nota.${consulta ? 'ListarNotas' : 'InserirNotas'}"/>
+    <input type="hidden" name="turma" value="${consulta ? turmaEscolhida : fn:escapeXml(param.turma)}"/>
+    <input type="hidden" name="curso" value="${consulta ? cursoEscolhido : fn:escapeXml(param.curso)}"/>
+    <input type="hidden" name="disciplina" value="${consulta ? disciplinaEscolhida : fn:escapeXml(param.disciplina)}"/>
+    <div class="botoes"><input type="button" value="Voltar" onclick="this.form.submit();"/></div>
+</form>

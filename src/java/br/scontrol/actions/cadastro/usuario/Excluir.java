@@ -16,13 +16,11 @@ public class Excluir extends Action {
 
         setNextPage("Controller.fwk?_action=cadastro.usuario.Listar");
 
-       // int codigoUsuario = Integer.parseInt(request.getParameter("codigoUsuario"));
-       // usuarioDTO.setCodigoUsuario(codigoUsuario);
-        usuarioDTO = (UsuarioDTO) request.getSession().getAttribute("usuarioDTO");
+        usuarioDTO.setCodigoUsuario(Integer.parseInt(request.getParameter("codigoUsuario")));
 
         excluirUsuario();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

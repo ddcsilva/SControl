@@ -1,110 +1,20 @@
-<%@page contentType="text/html" pageEncoding="ISO-8859-1"%>
-<%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-
-<%
-//Verifica se est· logado
-            if (session.getValue("sessaoUsuarioLogado") == null) {
-                request.getSession().setAttribute("sessaoMensagem", "VocÍ n„o est· logado, utilize o formul·rio abaixo.");
-                pageContext.forward("/HTML/erro/erro.jsp");
-            }
-%>
-
-<html xmlns="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
-    <script language="JavaScript" type="text/javascript">
-        function click() {
-            if (event.button==2) {
-                alert('Bot„o desativado!')
-            }
-        }
-        document.onmousedown=click
-    </script>
-    <body>
-        <!-- topo -->
-        <div id="logo"><a href="#">S-Control</a></div>
-        <div id="logo_content"><a href="#">Caderneta Escolar Automatizada</a></div>
-        <div id="header">
-            <div id="left_header"></div>
-            <div id="right_header"></div>
-        </div>
-        <!--fim topo -->
-        <!-- main -->
-        <div id="content">
-            <div id="content_top">
-                <div id="content_top_left"></div>
-                <div id="content_top_right"></div>
-            </div>
-            <div id="content_body">
-                <div id="text">
-                    <div id="text_top">
-                        <div id="text_top_left"></div>
-                        <div id="text_top_right"></div>
-                    </div>
-                    <div id="text_body">
-                        <h1><center>Painel de Consulta</center></h1>
-                        <form action="Controller.fwk" method="post" name="frmListar">
-                            <input type="hidden" name="_action" value="cadastro.curso.Inserir" />
-                            <center>
-                                <table>
-                                    <tr>
-                                        <td><input TYPE="button" VALUE="Menu" onclick='document.frmListar._action.value="HTML/menuAluno/selecao.jsp";document.frmListar.submit();' /></td>
-                                    </tr>
-                                </table>
-
-                                <table border=0 cellspacing="2" cellpadding="5">
-                                    <tr>
-                                        <th>Usu·rio</th>
-                                        <th>Disciplina</th>
-                                        <th>Faltas</th>
-                                    </tr>
-                                    <c:forEach items="${action.listaFaltas}" var="faltasDTO">
-                                        <tr>
-                                            <td>
-                                                <b><c:out value="${usuarioDTO.nome}" /></b>
-                                            </td>
-                                            <td>
-                                                <b><c:out value="${faltasDTO.disciplina.disciplina}" /></b>
-                                            </td>
-
-                                            <td>
-                                                <center><c:out value="${faltasDTO.faltas}" /></center>
-                                            </td>
-                                        </tr>
-                                    </c:forEach>
-                                </table>
-                            </center>
-                        </form>
-
-                        <div id="foot_text"></div>
-                    </div>
-                    <div id="text_bottom">
-                        <div id="text_bottom_left"></div>
-                        <div id="text_bottom_right"></div>
-                    </div>
-                </div>
-            </div>
-            <div id="content_bottom">
-                <div id="content_bottom_left"></div>
-                <div id="content_bottom_right"></div>
-            </div>
-        </div>
-        <!-- end main -->
-        <!-- footer -->
-        <div id="footer">
-            <div id="left_footer">&copy; Copyright 2010 <b>S-Control</b> </div>
-            <div id="right_footer">
-
-                <!-- Please do not change or delete this link. Read the license! Thanks. :-) -->
-                Criado por Danilo e Lore
-
-            </div>
-        </div>
-        <!-- end footer -->
-    </body>
-</html>
+<%@page pageEncoding="UTF-8" %>
+<%@include file="/WEB-INF/topo.jspf" %>
+<h1>Minhas Faltas</h1>
+<p class="orientacao">M√≥dulo: <strong><c:out value="${periodo.modulo}"/></strong></p>
+<c:choose>
+    <c:when test="${empty action.listaFaltas}"><p class="vazio">Nenhuma frequ√™ncia lan√ßada para este m√≥dulo.</p></c:when>
+    <c:otherwise>
+        <table class="grade lista escolar faltas">
+            <tr><th>Disciplina</th><th>Aulas</th><th>Presen√ßas</th><th>Faltas</th></tr>
+            <c:forEach items="${action.listaFaltas}" var="f">
+                <tr class="registro">
+                    <td><c:out value="${f.disciplina.disciplina}"/></td>
+                    <td>${f.numeroAula}</td><td>${f.numeroAula - f.faltas}</td><td>${f.faltas}</td>
+                </tr>
+            </c:forEach>
+        </table>
+    </c:otherwise>
+</c:choose>
+<div class="botoes"><a href="Controller.fwk?_action=cadastro.alunofalta.ListarModulos&amp;modulo=${periodo.codigoModulo}">Voltar</a></div>
+<%@include file="/WEB-INF/rodape.jspf" %>

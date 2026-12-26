@@ -14,7 +14,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
+        <%@include file="/WEB-INF/estilo.jspf" %></head>
     <body>
         <!-- topo -->
         <div id="logo"><a href="#">S-Control</a></div>
@@ -23,15 +23,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuProfessor/professor.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuNota/selecao.jsp">Notas</a></li>
-                <li><a href="Controller.fwk?_action=cadastro.chave.ListarMes">Diário</a></li>
-                <li><a href="Controller.fwk?_action=cadastro.relatorio.ListarModulos">Relatório</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- main -->
         <div id="content">
@@ -46,10 +38,11 @@
                         <div id="text_top_right"></div>
                     </div>
                     <div id="text_body">
-                        <center><h1>Painel de Notas</h1>
-                            <p>Escolha as opções abaixo:</p>
-                            <p><a href="Controller.fwk?_action=cadastro.nota.InserirNotas"><img alt="Turmas" src="imagens/lancar_notas.gif" border="0"/></a></p>
-                            <p><a href="Controller.fwk?_action=cadastro.nota.ListarNotas"><img alt="Turmas" src="imagens/consultar_notas.gif" border="0" /></a></p></center>
+                        <h1>Painel de Notas</h1>
+                        <div class="opcoes notas">
+                            <a href="Controller.fwk?_action=cadastro.nota.InserirNotas">Lançar notas</a>
+                            <a href="Controller.fwk?_action=cadastro.nota.ListarNotas">Consultar notas</a>
+                        </div>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">

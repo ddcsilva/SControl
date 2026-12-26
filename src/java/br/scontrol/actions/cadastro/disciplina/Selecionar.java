@@ -20,8 +20,8 @@ public class Selecionar extends Action {
         getDisciplinaHelper().getDisciplinaDTO().setCodigoDisciplina(codigoDisciplina);
 
         selecionaDisciplina();
-        request.getSession().setAttribute("disciplinaDTO", getDisciplinaHelper().getDisciplinaDTO());
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("disciplinaDTO", getDisciplinaHelper().getDisciplinaDTO());
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

@@ -14,7 +14,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" />
+        <%@include file="/WEB-INF/estilo.jspf" %>
     </head>
     <body>
         <!-- topo -->
@@ -28,13 +28,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuAdministrador/administrador.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAdministrador/cadastros.jsp">Cadastros</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- corpo -->
         <div id="content">
@@ -49,38 +43,14 @@
                         <div id="text_top_right"></div>
                     </div>
                     <div id="text_body">
-                        <h1><center>Escolha o opção desejada:</center></h1>
-                        <table align="center" border="0" cellpadding="0" cellspacing="0">
-                            <tr>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.usuario.Listar"><img alt="Usuarios" src="imagens/usuarios.gif" border="0" /></a>
-                                </td>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.curso.Listar"><img alt="Cursos" src="imagens/cursos.gif" border="0" /></a>
-                                </td>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.disciplina.Listar"><img alt="Disciplinas" src="imagens/disciplinas.gif" border="0" /></a>
-                                </td>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.turma.Listar"><img alt="Turmas" src="imagens/turmas.gif" border="0" /></a>
-                                </td>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.modulo.Listar"><img alt="Modulos" src="imagens/modulos.gif" border="0" /></a>
-                                </td>
-                            </tr>
-                        </table>
-                        
-                        <table align="center" border="0" cellpadding="0" cellspacing="0">
-                            <tr>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.usuario.ListarAluno"><img alt="Modulos" src="imagens/alunoTurma.gif" border="0" /></a>
-                                </td>
-                                <td align="center">
-                                    <a href="Controller.fwk?_action=cadastro.usuario.ListarProfessor"><img alt="Modulos" src="imagens/professorTurma.gif" border="0" /></a>
-                                </td>
-                            </tr>
-                        </table>
-
+                        <h1>Cadastros</h1>
+                        <div class="opcoes cadastros">
+                            <a href="Controller.fwk?_action=cadastro.usuario.Listar">Usuários</a>
+                            <a href="Controller.fwk?_action=cadastro.curso.Listar">Cursos</a>
+                            <a href="Controller.fwk?_action=cadastro.disciplina.Listar">Disciplinas</a>
+                            <a href="Controller.fwk?_action=cadastro.turma.Listar">Turmas</a>
+                            <a href="Controller.fwk?_action=cadastro.modulo.Listar">Módulos</a>
+                        </div>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">

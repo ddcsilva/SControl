@@ -18,7 +18,7 @@ public class Inserir extends Action {
         int codigoTurma = -1;
         getTurmaHelper().getTurmaDTO().setCodigoTurma(codigoTurma);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

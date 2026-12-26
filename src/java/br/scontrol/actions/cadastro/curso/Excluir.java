@@ -16,11 +16,11 @@ public class Excluir extends Action {
 
         setNextPage("Controller.fwk?_action=cadastro.curso.Listar");
 
-        cursoDTO = (CursoDTO) request.getSession().getAttribute("cursoDTO");
+        cursoDTO.setCodigoCurso(Integer.parseInt(request.getParameter("codigoCurso")));
 
         excluirCurso();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

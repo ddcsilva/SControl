@@ -10,7 +10,7 @@ import br.scontrol.model.dto.UsuarioDTO;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import br.scontrol.model.dto.FiltroDiario;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,78 +81,55 @@ public class PresencaDAO extends TabelaDAO {
         return notas;
     }
 
-    /**
-     * Seleciona presença para cadastro.relatorio através da chave primária
-     * @param int - modulo com o atributo preenchido
-     * @param int - turmaEscolhida com o atributo preenchido
-     * @param int - disciplinaEscolhida com o atributo preenchido
-     * @param Timestamp - dataEscolhida com o atributo preenchido
-     * @return List lista - lista com os atributos preenchidos 
-     **/
-    public List selecionarRelatorio(int modulo, int turmaEscolhida, int disciplinaEscolhida, Timestamp dataEscolhida) throws SQLException {
-        List lista = new ArrayList();
-       
-        RelatorioDTO relatorioDTO;
-
-     /*   String sql = "Select sum(p.total_aula) as Total_aula, sum(p.presenca) as Presenca, (sum(p.total_aula) - sum(p.presenca)) as Faltas, " +
-                "((sum(p.presenca) * 100)/sum(p.total_aula)) as Media, u.matricula, u.nome, d.disciplina, t.turma, ch.data, ch.modulo_fk " +
-                "from Presencas p inner join Chaves ch on p.chave_fk = ch.cod_chave " +
-                "inner join turmas t on ch.turma_fk = t.cod_turma inner join Usuarios u on p.usuario_fk = u.cod_usuario " +
-                "inner join disciplinas d on ch.disciplina_fk = d.cod_disciplina  where ch.modulo_fk = ? and ch.turma_fk = "+turmaEscolhida+"  and ch.disciplina_fk = "+disciplinaEscolhida+" " +
-                " and extract(month from ch.data)="+mesEscolhido+" and extract(year from ch.data)="+anoEscolhido+" " +
-                "group by u.matricula, u.nome, d.disciplina, t.turma"; */
-
-         String sql = "Select sum(p.total_aula) as Total_aula, sum(p.presenca) as Presenca, (sum(p.total_aula) - sum(p.presenca)) as Faltas, " +
-                "((sum(p.presenca) * 100)/sum(p.total_aula)) as Media, u.matricula, u.nome, d.disciplina, t.turma, ch.data, ch.modulo_fk " +
-                "from Presencas p inner join Chaves ch on p.chave_fk = ch.cod_chave " +
-                "inner join turmas t on ch.turma_fk = t.cod_turma inner join Usuarios u on p.usuario_fk = u.cod_usuario " +
-                "inner join disciplinas d on ch.disciplina_fk = d.cod_disciplina " +
-                " where ch.modulo_fk = ? and ch.turma_fk = "+turmaEscolhida+"  " +
-                "and ch.disciplina_fk = "+disciplinaEscolhida+" " +
-                "and ch.data = '"+dataEscolhida+"' " +
-                "group by u.matricula, u.nome, d.disciplina, t.turma"
-                + " order by u.nome";
-
-        PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
-
-        argumento.setInt(1, modulo);
-        
-        ResultSet resultadoPresenca = argumento.executeQuery();
-
-        while (resultadoPresenca.next()) {
-            relatorioDTO = relatorioParaDTOConsulta(resultadoPresenca);
-            lista.add(relatorioDTO);
+    public List<PresencaDTO> listarAula(int aula) throws SQLException {
+        List<PresencaDTO> linhas = new ArrayList<PresencaDTO>();
+        String sql = "SELECT u.nome, p.presenca, p.total_aula FROM Presencas p JOIN Usuarios u "
+                + "ON u.cod_usuario=p.usuario_fk WHERE p.chave_fk=? ORDER BY u.nome";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ps.setInt(1, aula);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    PresencaDTO linha = new PresencaDTO();
+                    linha.getUsuarioDTO().setNome(rs.getString("nome"));
+                    linha.setPresenca(rs.getInt("presenca"));
+                    linha.setTotalAula(rs.getInt("total_aula"));
+                    linhas.add(linha);
+                }
+            }
         }
-        return lista;
+        return linhas;
     }
 
-    /**
-     * Transfere dados do registro para RelatorioDTO para Consulta
-     * @param ResultSet - registro atual
-     * @return relatorioDTO - objeto chave com os dados do registro
-     */
-    private RelatorioDTO relatorioParaDTOConsulta(ResultSet relatorio) throws SQLException {
-        RelatorioDTO relatorioDTO = new RelatorioDTO();
-        UsuarioDTO usuario = new UsuarioDTO();
-        ChaveDTO chave = new ChaveDTO();
-
-        relatorioDTO.setTotalAula(relatorio.getInt("Total_aula"));
-        relatorioDTO.setPresenca(relatorio.getInt("Presenca"));
-        relatorioDTO.setFaltas(relatorio.getInt("Faltas"));
-        relatorioDTO.setMediaFaltas(relatorio.getFloat("Media"));
-
-        usuario.setMatricula(relatorio.getString("u.matricula"));
-        usuario.setNome(relatorio.getString("u.nome"));
-
-        relatorioDTO.setUsuario(usuario);
-        relatorioDTO.setDisciplina(relatorio.getString("d.disciplina"));
-        relatorioDTO.setTurma(relatorio.getString("t.turma"));
-
-        relatorioDTO.setModulo(relatorio.getString("ch.modulo_fk"));
-        
-        relatorioDTO.setData(relatorio.getTimestamp("ch.data"));
-        
-        return relatorioDTO;
+    public List<RelatorioDTO> selecionarRelatorio(FiltroDiario filtro) throws SQLException {
+        String sql = "SELECT u.matricula, u.nome, d.disciplina, t.turma, m.modulo, "
+                + "SUM(p.total_aula) AS total, SUM(p.presenca) AS presentes "
+                + "FROM Chaves ch JOIN Presencas p ON p.chave_fk=ch.cod_chave "
+                + "JOIN Usuarios u ON u.cod_usuario=p.usuario_fk JOIN Turmas t ON t.cod_turma=ch.turma_fk "
+                + "JOIN Disciplinas d ON d.cod_disciplina=ch.disciplina_fk JOIN Modulos m ON m.cod_modulo=ch.modulo_fk "
+                + ChaveDAO.FILTRO
+                + "GROUP BY u.cod_usuario, t.cod_turma, m.cod_modulo, d.cod_disciplina, "
+                + "u.matricula, u.nome, d.disciplina, t.turma, m.modulo ORDER BY m.modulo, d.disciplina, u.nome";
+        List<RelatorioDTO> lista = new ArrayList<RelatorioDTO>();
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            ChaveDAO.aplicar(ps, 1, filtro);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    RelatorioDTO linha = new RelatorioDTO();
+                    UsuarioDTO usuario = new UsuarioDTO();
+                    usuario.setMatricula(rs.getString("matricula"));
+                    usuario.setNome(rs.getString("nome"));
+                    linha.setUsuario(usuario);
+                    linha.setDisciplina(rs.getString("disciplina"));
+                    linha.setTurma(rs.getString("turma"));
+                    linha.setModulo(rs.getString("modulo"));
+                    linha.setTotalAula(rs.getInt("total"));
+                    linha.setPresenca(rs.getInt("presentes"));
+                    linha.setFaltas(linha.getTotalAula() - linha.getPresenca());
+                    lista.add(linha);
+                }
+            }
+        }
+        return lista;
     }
 
     /**
@@ -213,7 +190,7 @@ public class PresencaDAO extends TabelaDAO {
                 "u.cod_usuario, u.usuario, u.nome " +
                 "from Presencas p inner join Chaves ch on p.chave_fk = ch.cod_chave " +
                 "inner join Usuarios u on p.usuario_fk = u.cod_usuario " +
-                "where u.cod_usuario = ? and p.chave_fk = ?";
+                "where u.cod_usuario = ? and p.chave_fk = ? FOR UPDATE";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
@@ -407,30 +384,4 @@ public class PresencaDAO extends TabelaDAO {
         return presencaDTO;
     }
 
-     /**
-     * Calcula o somatório de presenças do aluno na tabela no banco de dados
-     * @param presencaDTO - com os atributos preenchidos
-     * @return presenca - calculo somado na tabela
-     * @throws java.sql.SQLException
-     */
-    public int calculoPresenca(PresencaDTO presencaDTO) throws SQLException {
-        int presenca = 0;
-        String sql = "select sum(presenca) as soma " +
-                "from presencas " +
-                "where usuario_fk = ?";
-
-        PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
-
-        argumento.setInt(1, presencaDTO.getUsuarioDTO().getCodigoUsuario());
-
-        ResultSet conteudo = argumento.executeQuery();
-
-        if (conteudo.next()) {
-            presenca = conteudo.getInt("soma");
-        } else {
-            presenca = 0;
-        }
-
-        return presenca;
-    }
 }

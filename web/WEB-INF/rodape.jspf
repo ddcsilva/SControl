@@ -1,0 +1,26 @@
+                        <div id="foot_text"></div>
+                    </div>
+                    <div id="text_bottom">
+                        <div id="text_bottom_left"></div>
+                        <div id="text_bottom_right"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="content_bottom">
+                <div id="content_bottom_left"></div>
+                <div id="content_bottom_right"></div>
+            </div>
+        </div>
+        <!-- end main -->
+        <!-- footer -->
+        <div id="footer">
+            <div id="left_footer">&copy; Copyright 2010 <b>S-Control</b> </div>
+            <div id="right_footer">
+
+                Criado por Danilo e Lore
+
+            </div>
+        </div>
+        <!-- end footer -->
+    </body>
+</html>

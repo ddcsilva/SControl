@@ -23,7 +23,7 @@ public class NotaDAO extends TabelaDAO {
      **/
     public NotaDTO selecionar(NotaDTO notaDTO) throws SQLException {
 
-        String sql = "Select nt.cod_nota, cr.curso, u.usuario, d.disciplina, t.turma, nt.nota "
+        String sql = "Select nt.cod_nota, nt.curso_fk, nt.turma_fk, nt.disciplina_fk, cr.curso, u.usuario, u.nome, d.disciplina, t.turma, nt.nota "
                 + " from Notas nt inner join Cursos cr on nt.curso_fk = cr.cod_curso "
                 + " inner join Usuarios u on nt.usuario_fk = u.cod_usuario "
                 + " inner join Disciplinas d on nt.disciplina_fk = d.cod_disciplina "
@@ -49,7 +49,7 @@ public class NotaDAO extends TabelaDAO {
      * @param NotaDTO - NotaDTO com o atributo cod_nota preenchido
      * @return NotaDTO - NotaDTO com os atributos preenchidos ou null caso não encontrado
      **/
-    public NotaDTO selecionar(int codigoUsuario, int codigoDisciplina, int codigoCurso) throws SQLException {
+    public NotaDTO selecionar(int codigoUsuario, int codigoDisciplina, int codigoCurso, int codigoTurma) throws SQLException {
         NotaDTO notaDTO;
         String sql = "Select nt.cod_nota, nt.nota, cr.cod_curso, cr.curso, cr.duracao_curso, cr.modalidade_curso, cr.ativo, "
                 + "u.cod_usuario, u.usuario, u.senha, u.nome, u.matricula, u.tipo, u.ativo, "
@@ -58,13 +58,14 @@ public class NotaDAO extends TabelaDAO {
                 + "from Notas nt inner join Cursos cr on nt.curso_fk = cr.cod_curso "
                 + "inner join Usuarios u on nt.usuario_fk = u.cod_usuario "
                 + "inner join Disciplinas d on nt.disciplina_fk = d.cod_disciplina "
-                + "inner join Turmas t on nt.turma_fk = t.cod_turma where u.cod_usuario = ? and d.cod_disciplina = ? and cr.cod_curso = ?";
+                + "inner join Turmas t on nt.turma_fk = t.cod_turma where u.cod_usuario = ? and d.cod_disciplina = ? and cr.cod_curso = ? and nt.turma_fk = ? FOR UPDATE";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
         argumento.setInt(1, codigoUsuario);
         argumento.setInt(2, codigoDisciplina);
         argumento.setInt(3, codigoCurso);
+        argumento.setInt(4, codigoTurma);
 
         ResultSet resultadoNota = argumento.executeQuery();
 
@@ -76,14 +77,8 @@ public class NotaDAO extends TabelaDAO {
         return null;
     }
 
-    /**
-     * Seleciona nota através da chave primária para o aluno (usuario)
-     * @param int - codUsuario com o atributo preenchido
-     * @param int - modulo com o atribudo preenchido
-     * @return NotaDTO - NotaDTO com os atributos preenchidos ou null caso não encontrado
-     * @throws java.sql.SQLException
-     **/
-    public List selecionarLista(int codUsuario, int modulo) throws SQLException {
+    /** Notas são registradas por curso, turma e disciplina, sem módulo. */
+    public List selecionarLista(int codUsuario) throws SQLException {
         List notas = new ArrayList();
 
         NotaDTO notaDTO;
@@ -96,15 +91,13 @@ public class NotaDAO extends TabelaDAO {
                 + "inner join Usuarios u on nt.usuario_fk = u.cod_usuario "
                 + "inner join Disciplinas d on nt.disciplina_fk = d.cod_disciplina "
                 + "inner join Turmas t on nt.turma_fk = t.cod_turma where u.cod_usuario = ?";
-//  and ch.modulo_fk = ? 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
         argumento.setInt(1, codUsuario);
-      //  argumento.setInt(2, modulo);
 
         ResultSet resultadoNota = argumento.executeQuery();
 
-        if (resultadoNota.next()) {
+        while (resultadoNota.next()) {
             notaDTO = registroParaDTOConsulta(resultadoNota);
             notas.add(notaDTO);
         }
@@ -125,7 +118,7 @@ public class NotaDAO extends TabelaDAO {
 
         List listaNotas = new ArrayList();
 
-        String sql = "Select nt.cod_nota, cr.curso, u.usuario, d.disciplina, t.turma, nt.nota "
+        String sql = "Select nt.cod_nota, nt.curso_fk, nt.turma_fk, nt.disciplina_fk, cr.curso, u.usuario, u.nome, d.disciplina, t.turma, nt.nota "
                 + " from Notas nt inner join Cursos cr on nt.curso_fk = cr.cod_curso "
                 + " inner join Usuarios u on nt.usuario_fk = u.cod_usuario "
                 + " inner join Disciplinas d on nt.disciplina_fk = d.cod_disciplina "
@@ -151,8 +144,12 @@ public class NotaDAO extends TabelaDAO {
         NotaDTO notaDTO = new NotaDTO();
         try {
             notaDTO.setCodigoNota(resultadoNota.getInt("cod_nota"));
+            notaDTO.getCursoDTO().setCodigoCurso(resultadoNota.getInt("curso_fk"));
+            notaDTO.getDisciplinaDTO().setCodigoDisciplina(resultadoNota.getInt("disciplina_fk"));
+            notaDTO.getTurmaDTO().setCodigoTurma(resultadoNota.getInt("turma_fk"));
             notaDTO.getCursoDTO().setCurso(resultadoNota.getString("curso"));
             notaDTO.getUsuarioDTO().setUsuario(resultadoNota.getString("usuario"));
+            notaDTO.getUsuarioDTO().setNome(resultadoNota.getString("nome"));
             notaDTO.getDisciplinaDTO().setDisciplina(resultadoNota.getString("disciplina"));
             notaDTO.getTurmaDTO().setTurma(resultadoNota.getString("turma"));
             notaDTO.setNota(resultadoNota.getString("nota"));

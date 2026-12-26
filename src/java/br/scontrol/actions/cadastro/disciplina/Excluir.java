@@ -16,13 +16,11 @@ public class Excluir extends Action {
 
         setNextPage("Controller.fwk?_action=cadastro.disciplina.Listar");
 
-       // int codigoDisciplina = Integer.parseInt(request.getParameter("codigoDisciplina"));
-        //disciplinaDTO.setCodigoDisciplina(codigoDisciplina);
-        disciplinaDTO = (DisciplinaDTO) request.getSession().getAttribute("disciplinaDTO");
+        disciplinaDTO.setCodigoDisciplina(Integer.parseInt(request.getParameter("codigoDisciplina")));
 
         excluirDisciplina();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

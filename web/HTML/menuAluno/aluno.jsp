@@ -14,7 +14,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
+        <%@include file="/WEB-INF/estilo.jspf" %></head>
     <body>
         <!-- topo -->
         <div id="logo"><a href="#">S-Control</a></div>
@@ -23,14 +23,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuAluno/aluno.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAluno/selecao.jsp">Consultas</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAluno/suporte.jsp">Suporte</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- main -->
         <div id="content">
@@ -46,9 +39,7 @@
                     </div>
                     <div id="text_body">
                         <h1><span>Painel do Aluno</span></h1>
-                        <p>Neste painel do<strong> ALUNO </strong> o usuário terá acesso apenas a operação de consulta
-                            das notas e de sua frequência escolar de acordo com a disciplina e o período especificado.</p>
-
+                        <p>Consulte suas notas em <strong>Minhas Notas</strong> e escolha um módulo em <strong>Minhas Faltas</strong> para conferir as ausências por disciplina. Se precisar de ajuda, acesse <strong>Suporte</strong>.</p>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">

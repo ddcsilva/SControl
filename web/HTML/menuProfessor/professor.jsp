@@ -14,7 +14,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
+        <%@include file="/WEB-INF/estilo.jspf" %></head>
     <body>
         <!-- topo -->
         <div id="logo"><a href="#">S-Control</a></div>
@@ -23,15 +23,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuProfessor/professor.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuNota/selecao.jsp">Notas</a></li>
-                <li><a href="Controller.fwk?_action=cadastro.chave.ListarMes">Diário</a></li>
-                <li><a href="Controller.fwk?_action=cadastro.relatorio.ListarModulos">Relatório</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- main -->
         <div id="content">
@@ -47,8 +39,7 @@
                     </div>
                     <div id="text_body">
                         <h1><span>Painel do Professor</span></h1>
-                        <p>Neste painel do<strong> PROFESSOR </strong> o usuário terá acesso apenas a operação de consulta
-                            das notas e de sua frequência escolar de acordo com a disciplina e o período especificado.</p>
+                        <p>No <strong>Diário de Classe</strong>, consulte ou cadastre aulas, registre o conteúdo e faça a chamada. Para lançar e consultar notas, escolha <strong>Notas</strong>. Em <strong>Relatórios</strong>, confira a frequência por período.</p>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">

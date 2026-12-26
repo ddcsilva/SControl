@@ -1,0 +1,35 @@
+<%@page pageEncoding="UTF-8" %>
+<h1>${lancar ? 'Lançar Notas' : 'Consultar Notas'}</h1>
+<form class="filtros" action="Controller.fwk" method="post">
+    <input type="hidden" name="_action" value="cadastro.nota.${lancar ? 'ListarAlunos' : 'Listar'}"/>
+    <div class="selecao notas">
+        <label><span>Curso</span>
+            <select name="curso" required="required">
+                <option value="">Selecione o curso</option>
+                <c:forEach items="${action.notaHelper.opcoesListarCurso}" var="op">
+                    <option value="${op.value}" ${op.value == param.curso ? 'selected="selected"' : ''}><c:out value="${op.label}"/></option>
+                </c:forEach>
+            </select>
+        </label>
+        <label><span>Disciplina</span>
+            <select name="disciplina" required="required">
+                <option value="">Selecione a disciplina</option>
+                <c:forEach items="${action.notaHelper.opcoesListarDisciplinas}" var="op">
+                    <option value="${op.value}" ${op.value == param.disciplina ? 'selected="selected"' : ''}><c:out value="${op.label}"/></option>
+                </c:forEach>
+            </select>
+        </label>
+        <label><span>Turma</span>
+            <select name="turma" required="required">
+                <option value="">Selecione a turma</option>
+                <c:forEach items="${action.notaHelper.opcoesTurmasProfessor}" var="op">
+                    <option value="${op.value}" ${op.value == param.turma ? 'selected="selected"' : ''}><c:out value="${op.label}"/></option>
+                </c:forEach>
+            </select>
+        </label>
+    </div>
+    <div class="botoes">
+        <a href="Controller.fwk?_action=HTML/menuNota/selecao.jsp">Voltar</a>
+        <input type="submit" value="${lancar ? 'Listar alunos' : 'Consultar'}"/>
+    </div>
+</form>

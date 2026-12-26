@@ -1,119 +1,51 @@
-<%@page contentType="text/html" pageEncoding="ISO-8859-1"%>
-<%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-
-<%
-//Verifica se est· logado
-            if (session.getValue("sessaoUsuarioLogado") == null) {
-                request.getSession().setAttribute("sessaoMensagem", "VocÍ n„o est· logado, utilize o formul·rio abaixo.");
-                pageContext.forward("/HTML/erro/erro.jsp");
-            }
-%>
-
-<html xmlns="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" />
-        <script language="javascript" src="javaScript/formatadado.js" type="text/javascript"></script>
-    </head>
-    <body>
-        <!-- topo -->
-        <div id="logo"><a href="#">S-Control</a></div>
-        <div id="logo_content"><a href="#">Caderneta Escolar Automatizada</a></div>
-        <div id="header">
-            <div id="left_header"></div>
-            <div id="right_header"></div>
-        </div>
-        <!--fim topo -->
-        <!-- main -->
-        <div id="content">
-            <div id="content_top">
-                <div id="content_top_left"></div>
-                <div id="content_top_right"></div>
-            </div>
-            <div id="content_body">
-                <div id="text">
-                    <div id="text_top">
-                        <div id="text_top_left"></div>
-                        <div id="text_top_right"></div>
-                    </div>
-                    <div id="text_body">
-                        <h1><center>Alterar a FrequÍncia e Acessar Conte˙do:</center></h1>
-
-                        <form action="Controller.fwk" method="post" name="frmDiario">
-                            <input type="hidden" name="_action" value="cadastro.presenca.ListarAlunos" />
-                           
-                            <center>
-                                <table border=0 cellspacing="2" cellpadding="5">
-                                    <tr>
-                                        <th>CÛdigo</th>
-                                        <th>Turma</th>
-                                        <th>MÛdulo</th>
-                                        <th>Disciplina</th>
-                                        <th>Data</th>
-                                    </tr>
-                                        <tr>
-                                            <td>
-                                                <input type="hidden" name="codigoChave" value="${action.chaveHelper.chaveDTO.codigoChave}"/>
-                                                <center><c:out value="${action.chaveHelper.chaveDTO.codigoChave}" /></center>
-                                            </td>
-                                            <td>
-                                                <input type="hidden" name="codigoTurma" value="${action.chaveHelper.chaveDTO.turmaDTO.codigoTurma}"/>
-                                                <center><c:out value="${action.chaveHelper.chaveDTO.turmaDTO.turma}" /></center>
-                                            </td>
-                                            <td>
-                                                <center><c:out value="${action.chaveHelper.chaveDTO.moduloDTO.modulo}" /></center>
-                                            </td>
-                                            <td>
-                                                <center><c:out value="${action.chaveHelper.chaveDTO.disciplinaDTO.disciplina}" /></center>
-                                            </td>
-                                            <td>
-                                                <center><fmt:formatDate value="${action.chaveHelper.chaveDTO.data}" pattern="dd/MM/yyyy" /></center>
-                                            </td>
-                                        </tr>
-                                    <table align="center">
-                                        <tr>
-                                            <td>
-                                                <input type="button" value="Voltar" onclick="document.frmDiario._action.value='cadastro.chave.ListarMes';document.frmDiario.submit();" />
-                                            </td>
-                                            <td>
-                                                <input type="submit" value="FrequÍncia" />
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </table>
-                            </center>
-                        </form>
-                        <form action="Controller.fwk" method="post" name="frmConteudo">
-                        <input type="hidden" name="_action" value="cadastro.conteudo.Listar" />
-                        </form>
-
-                        <div id="foot_text"></div>
-                    </div>
-                    <div id="text_bottom">
-                        <div id="text_bottom_left"></div>
-                        <div id="text_bottom_right"></div>
-                    </div>
-                </div>
-            </div>
-            <div id="content_bottom">
-                <div id="content_bottom_left"></div>
-                <div id="content_bottom_right"></div>
-            </div>
-        </div>
-        <!-- end main -->
-        <!-- footer -->
-        <div id="footer">
-            <div id="left_footer">&copy; Copyright 2010 <b>S-Control</b> </div>
-            <div id="right_footer">
-
-                Criado por Danilo e Lore
-
-            </div>
-        </div>
-        <!-- end footer -->
-    </body>
-</html>
+<%@page pageEncoding="UTF-8" %>
+<%@include file="/WEB-INF/topo.jspf" %>
+<div class="caderneta">
+    <h1>Di√°rio de Classe</h1>
+    <%@include file="/WEB-INF/aula.jspf" %>
+    <div class="secao">
+        <h2>Conte√∫do</h2>
+        <c:if test="${editar}"><a href="Controller.fwk?_action=cadastro.conteudo.Inserir${dadosAula}">Cadastrar conte√∫do</a></c:if>
+    </div>
+    <c:if test="${empty conteudos}"><p class="pendente">Conte√∫do pendente.</p></c:if>
+    <c:if test="${not empty conteudos}">
+        <table class="grade conteudos">
+            <tr><th>Conte√∫do</th><th>Observa√ß√µes</th><c:if test="${editar}"><th>A√ß√µes</th></c:if></tr>
+            <c:forEach items="${conteudos}" var="c">
+                <tr>
+                    <td class="texto"><c:out value="${c.conteudo}"/></td>
+                    <td class="texto"><c:out value="${c.observacao}"/></td>
+                    <c:if test="${editar}">
+                        <td class="acoes">
+                            <a class="botao" href="Controller.fwk?_action=cadastro.conteudo.Alterar${dadosAula}&amp;codigoConteudo=${c.codigoConteudo}">Editar</a>
+                            <form action="Controller.fwk?utf8=1${fn:escapeXml(contexto)}" method="post" onsubmit="return confirm('Excluir este conte√∫do da aula?');">
+                                <input type="hidden" name="_action" value="cadastro.conteudo.Excluir"/>
+                                <input type="hidden" name="codigoChave" value="${aula.codigoChave}"/>
+                                <input type="hidden" name="codigoConteudo" value="${c.codigoConteudo}"/>
+                                <button type="submit" class="remover"><span aria-hidden="true">&times;</span> Excluir</button>
+                            </form>
+                        </td>
+                    </c:if>
+                </tr>
+            </c:forEach>
+        </table>
+    </c:if>
+    <div class="secao">
+        <h2>Frequ√™ncia</h2>
+        <c:if test="${editar}"><a href="Controller.fwk?_action=cadastro.presenca.ListarAlunos${dadosAula}">${empty frequencias ? 'Lan√ßar' : 'Editar'} frequ√™ncia</a></c:if>
+    </div>
+    <c:if test="${empty frequencias}"><p class="pendente">Frequ√™ncia pendente.</p></c:if>
+    <c:if test="${not empty frequencias}">
+        <table class="grade">
+            <tr><th>Aluno</th><th>Aulas</th><th>Presen√ßas</th><th>Faltas</th></tr>
+            <c:forEach items="${frequencias}" var="f">
+                <tr><td><c:out value="${f.usuarioDTO.nome}"/></td><td>${f.totalAula}</td><td>${f.presenca}</td><td>${f.totalAula - f.presenca}</td></tr>
+            </c:forEach>
+        </table>
+    </c:if>
+    <div class="botoes">
+        <a href="${fn:escapeXml(voltar)}">Voltar</a>
+        <c:if test="${not editar}"><a class="botao" href="Controller.fwk?_action=cadastro.chave.Alterar${dadosAula}">Editar di√°rio</a></c:if>
+    </div>
+</div>
+<%@include file="/WEB-INF/rodape.jspf" %>

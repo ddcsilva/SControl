@@ -2,7 +2,7 @@ package br.scontrol.controller;
 
 
 /**
- * Classe de aux�lio para apresenta��o de componentes HTML
+ * Classe de auxílio para apresentação de componentes HTML
  * @author Pedro Quina
  */
 public class Option
@@ -31,7 +31,7 @@ public class Option
         inicializa(String.valueOf(value), label, false);
     }
 
-    
+
     private void inicializa(String value, String label, boolean selected){
         setValue(value);
         setLabel(label);

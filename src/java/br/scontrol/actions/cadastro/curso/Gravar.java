@@ -6,68 +6,37 @@ import br.scontrol.model.dto.CursoDTO;
 import br.scontrol.util.Utilitario;
 import br.scontrol.view.cadastro.curso.CursoHelper;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class Gravar extends Action {
 
     private CursoHelper cursoHelper = new CursoHelper();
-    int verifica = 0;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        CursoDAO cursoDAO = new CursoDAO();
-        CursoDTO cursoDTO = new CursoDTO();
-
-        setNextPage("Controller.fwk?_action=cadastro.curso.Listar");
-
-      //  cursoDTO = formularioParaCursoDTO(request);
-
         formularioParaCursoDTO(request);
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuCurso/formulario.jsp");
-        } else {
-            try {
-                   cursoDTO = cursoDAO.verificar(getCursoHelper().getCursoDTO());
-            } catch (SQLException ex) {
-                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-                if (verifica != 1) {
-                if (cursoDTO != null) {
-                this.getErrors().add("Curso já cadastrado!");
+        CursoDTO curso = cursoHelper.getCursoDTO();
+        boolean novo = curso.getCodigoCurso() == -1;
+        CursoDAO dao = new CursoDAO();
+        try {
+            if (getErrorsSize() == 0 && dao.verificar(curso) != null)
+                getErrors().add("Curso já cadastrado!");
+            if (getErrorsSize() > 0) {
                 request.setAttribute("action", this);
-                this.setNextPage("Controller.fwk?_action=HTML/menuCurso/formulario.jsp");
-            } else {
-
-                try {
-                    getCursoHelper().setCursoDTO(cursoDAO.gravar(getCursoHelper().getCursoDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
+                return novo ? "HTML/menuCurso/formulario.jsp" : "HTML/menuCurso/formularioAlterar.jsp";
             }
-        } else {
-                try {
-                    getCursoHelper().setCursoDTO(cursoDAO.gravar(getCursoHelper().getCursoDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
+            dao.gravar(curso);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Não foi possível gravar o cadastro.", ex);
         }
-
+        setNextPage("Controller.fwk?_action=cadastro.curso.Listar");
         return getNextPage();
     }
 
-
-        private void formularioParaCursoDTO(HttpServletRequest request) {
+    private void formularioParaCursoDTO(HttpServletRequest request) {
         CursoDTO cursoDTO = getCursoHelper().getCursoDTO();
-
-        boolean ativo = (request.getParameter("ativo") != null && request.getParameter("ativo").equals("1") ? true : false);
 
         cursoDTO.setCodigoCurso(Integer.parseInt(request.getParameter("codigoCurso")));
         cursoDTO.setCurso(request.getParameter("curso"));
@@ -76,16 +45,16 @@ public class Gravar extends Action {
         } else if (cursoDTO.getCurso().length() <= 2) {
             getErrors().add("Campo CURSO deve conter mais de 2 caracteres");
         }
-        verifica = (Integer.parseInt(request.getParameter("codigoModificacao")));
-        
+
         cursoDTO.setDuracaoCurso(request.getParameter("duracaoCurso"));
         cursoDTO.setModalidadeCurso(request.getParameter("modalidadeCurso"));
-        if (cursoDTO.getModalidadeCurso() == null) {
+        if (Utilitario.isEmpty(cursoDTO.getDuracaoCurso())) {
+            getErrors().add("Informe a duração do curso.");
+        }
+        if (Utilitario.isEmpty(cursoDTO.getModalidadeCurso())) {
             getErrors().add("Campo MODALIDADE é obrigatório");
         }
-        cursoDTO.setAtivo(ativo);
-
-      //  return cursoDTO;
+        cursoDTO.setAtivo(cursoDTO.getCodigoCurso() == -1 || "1".equals(request.getParameter("ativo")));
     }
 
     public CursoHelper getCursoHelper() {

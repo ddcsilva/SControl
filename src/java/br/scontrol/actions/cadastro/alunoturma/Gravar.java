@@ -1,76 +1,45 @@
 package br.scontrol.actions.cadastro.alunoturma;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
+import br.scontrol.model.dao.TurmaDAO;
 import br.scontrol.model.dao.AlunoTurmaDAO;
 import br.scontrol.model.dto.AlunoTurmaDTO;
 import br.scontrol.view.cadastro.alunoturma.AlunoTurmaHelper;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class Gravar extends Action {
 
     private AlunoTurmaHelper alunoTurmaHelper = new AlunoTurmaHelper();
-    int verifica = 0;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
-
-        AlunoTurmaDAO alunoTurmaDAO = new AlunoTurmaDAO();
-        AlunoTurmaDTO alunoTurmaDTO = new AlunoTurmaDTO();
-
-        setNextPage("Controller.fwk?_action=cadastro.usuario.ListarAluno");
-
-        formularioParaAlunoTurmaDTO(request);
-
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuAlunoTurma/formulario.jsp");
-        } else {
-
-            try {
-                alunoTurmaDTO = alunoTurmaDAO.verificar(getAlunoTurmaHelper().getAlunoTurmaDTO());
-            } catch (SQLException ex) {
-                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-            if (verifica != 1 && request.getParameter("aluno") != null) {
-                if (alunoTurmaDTO != null) {
-                    this.getErrors().add("Turma já cadastrada para este Aluno!");
-                    request.setAttribute("action", this);
-                    this.setNextPage("Controller.fwk?_action=HTML/menuAlunoTurma/formulario.jsp");
-                } else {
-
-                    try {
-                        getAlunoTurmaHelper().setAlunoTurmaDTO(alunoTurmaDAO.gravar(getAlunoTurmaHelper().getAlunoTurmaDTO()));
-                    } catch (SQLException ex) {
-                        ex.printStackTrace();
-                    }
-                }
-            } else {
-                try {
-                    getAlunoTurmaHelper().setAlunoTurmaDTO(alunoTurmaDAO.gravar(getAlunoTurmaHelper().getAlunoTurmaDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
+        Vinculo.usuario(request, "aluno", 3);
+        AlunoTurmaDTO vinculo = alunoTurmaHelper.getAlunoTurmaDTO();
+        vinculo.setCodigoAlunoTurma(-1);
+        vinculo.getUsuarioDTO().setCodigoUsuario(Integer.parseInt(request.getParameter("aluno")));
+        int turma = Integer.parseInt(request.getParameter("turma"));
+        vinculo.getTurmaDTO().setCodigoTurma(turma);
+        AlunoTurmaDAO dao = new AlunoTurmaDAO();
+        try {
+            dao.transacao(() -> {
+                if (!new TurmaDAO().disponivel(turma))
+                    getErrors().add("Selecione uma turma ativa.");
+                else if (dao.verificar(vinculo) != null)
+                    getErrors().add("Turma já vinculada a este aluno.");
+                else
+                    dao.inserir(vinculo);
+            });
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Erro ao vincular o aluno à turma.", ex);
         }
-
-        return getNextPage();
-    }
-
-    private void formularioParaAlunoTurmaDTO(HttpServletRequest request) {
-        AlunoTurmaDTO alunoTurmaDTO = getAlunoTurmaHelper().getAlunoTurmaDTO();
-
-        alunoTurmaDTO.setCodigoAlunoTurma(Integer.parseInt(request.getParameter("codigoAlunoTurma")));
-
-        alunoTurmaDTO.getUsuarioDTO().setCodigoUsuario(Integer.parseInt(request.getParameter("aluno")));
-
-        alunoTurmaDTO.getTurmaDTO().setCodigoTurma(Integer.parseInt(request.getParameter("turma")));
-        verifica = (Integer.parseInt(request.getParameter("codigoModificacao")));
+        if (getErrorsSize() > 0) {
+            request.setAttribute("action", this);
+            return "HTML/menuAlunoTurma/formulario.jsp";
+        }
+        return "Controller.fwk?_action=cadastro.usuario.ListarAluno";
     }
 
     public AlunoTurmaHelper getAlunoTurmaHelper() {

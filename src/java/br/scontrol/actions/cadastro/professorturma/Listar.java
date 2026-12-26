@@ -1,5 +1,6 @@
 package br.scontrol.actions.cadastro.professorturma;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.ProfessorTurmaDAO;
 import br.scontrol.model.dto.UsuarioDTO;
@@ -19,19 +20,16 @@ public class Listar extends Action {
 
         setNextPage("HTML/menuProfessorTurma/listar.jsp");
 
-        String codigoUsuario = request.getParameter("codigoUsuario");
-        String nome = request.getParameter("nome");
+        String codigoUsuario = Vinculo.usuario(request, "codigoUsuario", 2);
 
         ProfessorTurmaDAO professorTurmaDAO = new ProfessorTurmaDAO();
         try {
             listaProfessorTurmas = professorTurmaDAO.listar(codigoUsuario, "");
         } catch (SQLException ex) {
-            ex.printStackTrace();
+            throw new IllegalStateException("Erro ao consultar os vínculos.", ex);
         }
 
-        request.getSession().setAttribute("codigoUsuario", codigoUsuario);
-        request.getSession().setAttribute("nome", nome);
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }
@@ -43,7 +41,7 @@ public class Listar extends Action {
 //        try {
 //            listaAlunoTurmas = alunoTurmaDAO.listar();
 //        } catch (SQLException ex) {
-//            ex.printStackTrace();
+//            throw new IllegalStateException("Erro ao consultar os vínculos.", ex);
 //        }
 //    }
     public List getListaProfessorTurmas() {

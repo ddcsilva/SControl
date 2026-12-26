@@ -10,7 +10,7 @@ public class Database {
     private String usuario;
     private String senha;
     private String driver;
-    private static Connection conexao;
+    private Connection conexao;
 
     public Database() throws SQLException {
 
@@ -40,17 +40,15 @@ public class Database {
     }
 
     public void abreConexao() throws SQLException {
-        if (getConexao() == null)
+        if (getConexao() == null || getConexao().isClosed())
             setConexao(DriverManager.getConnection(getUrl(), getUsuario(), getSenha()));
     }
 
     public void fechaConexao() throws SQLException {
-        getConexao().close();
-        setConexao(null);
-    }
-
-    protected void finalize() throws SQLException {
-        fechaConexao();
+        if (conexao != null) {
+            conexao.close();
+            conexao = null;
+        }
     }
 
     public String getUrl() {

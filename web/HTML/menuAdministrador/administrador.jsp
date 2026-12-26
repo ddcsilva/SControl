@@ -1,11 +1,11 @@
-<%@page contentType="text/html" pageEncoding="ISO-8859-1"%>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
 <%
-//Verifica se está logado
+//Verifica se estÃ¡ logado
             if (session.getValue("sessaoUsuarioLogado") == null) {
-                request.getSession().setAttribute("sessaoMensagem", "Você não está logado, utilize o formulário abaixo.");
+                request.getSession().setAttribute("sessaoMensagem", "VocÃª nÃ£o estÃ¡ logado, utilize o formulÃ¡rio abaixo.");
                 pageContext.forward("/HTML/erro/erro.jsp");
             }
 %>
@@ -14,7 +14,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" />
+        <%@include file="/WEB-INF/estilo.jspf" %>
     </head>
     <body>
         <!-- topo -->
@@ -28,13 +28,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuAdministrador/administrador.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAdministrador/cadastros.jsp">Cadastros</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- corpo -->
         <div id="content">
@@ -50,11 +44,7 @@
                     </div>
                     <div id="text_body">
                         <h1><span>Painel do Administrador</span></h1>
-
-                         <p> Neste painel do <strong> ADMINISTRADOR </strong> o usuário terá acesso a toda parte
-                             administrativa do sistema, tais como, gerenciar cadastros e relatórios, além de
-                             realizar as operações básicas como: Incluir, Alterar, Excluir e Listar Registros. </p>
-
+                        <p>Em <strong>Cadastros</strong>, mantenha os usuÃ¡rios, cursos, disciplinas, turmas e mÃ³dulos. Em <strong>VÃ­nculos</strong>, associe alunos e professores Ã s turmas e disciplinas aos cursos. Em <strong>RelatÃ³rios</strong>, consulte as listas em PDF.</p>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">
@@ -69,7 +59,7 @@
             </div>
         </div>
         <!-- fim corpo -->
-        <!-- rodapé -->
+        <!-- rodapÃ© -->
         <div id="footer">
             <div id="left_footer">
                 &copy; Copyright 2010 <b>S-Control</b>
@@ -78,6 +68,6 @@
                 Criado por Danilo e Lore
             </div>
         </div>
-        <!-- fim rodapé -->
+        <!-- fim rodapÃ© -->
     </body>
 </html>

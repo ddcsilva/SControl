@@ -1,0 +1,4 @@
+<%@page pageEncoding="UTF-8" %>
+<p class="dados-aula">Aula nº ${aula.codigoChave} de <strong><fmt:formatDate value="${aula.data}" pattern="dd/MM/yyyy"/></strong>
+    · <c:out value="${aula.turmaDTO.turma}"/> · <c:out value="${aula.moduloDTO.modulo}"/> · <c:out value="${aula.disciplinaDTO.disciplina}"/></p>
+<c:set var="dadosAula" value="&amp;codigoChave=${aula.codigoChave}${fn:escapeXml(contexto)}"/>

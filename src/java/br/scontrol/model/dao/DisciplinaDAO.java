@@ -46,11 +46,12 @@ public class DisciplinaDAO extends TabelaDAO {
     public DisciplinaDTO verificar(DisciplinaDTO disciplinaDTO) throws SQLException {
 
         String sql = "SELECT cod_disciplina, disciplina, sigla, ativo "
-                + "FROM Disciplinas WHERE disciplina = ?";
+                + "FROM Disciplinas WHERE disciplina = ? AND cod_disciplina <> ?";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
         argumento.setString(1, disciplinaDTO.getDisciplina());
+        argumento.setInt(2, disciplinaDTO.getCodigoDisciplina());
 
         ResultSet resultadoDisciplina = argumento.executeQuery();
 

@@ -1,13 +1,13 @@
-<%@page contentType="text/html" pageEncoding="ISO-8859-1"%>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
 <%
-//Verifica se está logado
+//Verifica se estÃ¡ logado
             if (session.getValue("sessaoUsuarioLogado") == null) {
-                request.getSession().setAttribute("sessaoMensagem", "Você não está logado, utilize o formulário abaixo.");
+                request.getSession().setAttribute("sessaoMensagem", "VocÃª nÃ£o estÃ¡ logado, utilize o formulÃ¡rio abaixo.");
                 pageContext.forward("/HTML/erro/erro.jsp");
             }
 %>
@@ -16,7 +16,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" /></head>
+        <%@include file="/WEB-INF/estilo.jspf" %></head>
     <body>
         <!-- topo -->
         <div id="logo"><a href="#">S-Control</a></div>
@@ -25,6 +25,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- main -->
         <div id="content">
@@ -39,73 +40,28 @@
                         <div id="text_top_right"></div>
                     </div>
                     <div id="text_body">
-                        <h1><center>Atualização de Módulos</center></h1>
-
-                        <form action="Controller.fwk" method="post" name="frmModulo">
+                        <h1>Alterar MÃ³dulo</h1>
+                        <form action="Controller.fwk" method="post" name="frmModulo" class="cadastro">
                             <input type="hidden" name="_action" value="cadastro.modulo.Gravar" />
-
-                            <table cellspacing="3" cellpadding="0" width="40%" align="CENTER" border="0">
+                            <input type="hidden" name="codigoModulo" value='<c:out value='${action.moduloHelper.moduloDTO.codigoModulo}'/>' />
+                            <p>Os campos em <strong>negrito</strong> sÃ£o obrigatÃ³rios.</p>
+                            <%@include file="/WEB-INF/erros.jspf" %>
+                            <table class="campos" align="center">
                                 <tr>
-                                    <td>
-                                        Esta área será utilizada para atualizar os
-                                        <strong> módulos já cadastrados</strong>.
-                                        <br />
-                                        <strong> Atenção: </strong> os campos em
-                                        <strong> NEGRITO </strong> são de preenchimento obrigatório
-                                    </td>
+                                    <td align="right">CÃ³digo:</td>
+                                    <td><c:out value='${action.moduloHelper.moduloDTO.codigoModulo}'/></td>
                                 </tr>
                                 <tr>
-                                    <td>
-                                        <c:if test="${action != null && action.errorsSize>0}">
-                                            <center>
-                                                <c:forEach items="${action.errors}" var="erro">
-                                                    <font color="#FF4500"><center><b>
-                                                                <c:out value="${erro}" default="" />
-                                                            </b></center></font>
-                                                        </c:forEach>
-                                            </center>
-                                        </c:if>
-                                    </td>
+                                    <td align="right"><label for="modulo"><strong>MÃ³dulo:</strong></label></td>
+                                    <td><input type="text" name="modulo" id="modulo" maxlength="50" value='<c:out value='${action.moduloHelper.moduloDTO.modulo}'/>' /></td>
                                 </tr>
-                                <tr>
-                                    <td colspan="2">
-
-                                        <table width="100%" border="0">
-                                            <tr>
-                                                <td align="right" width="45%">
-                                                    Código:
-                                                </td>
-                                                <td width="70%"><c:out value='${action.moduloHelper.moduloDTO.codigoModulo}'/></td>
-                                                <td width="70%"><input type="hidden" name="codigoModulo" value='<c:out value='${action.moduloHelper.moduloDTO.codigoModulo}'/>' /></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Módulo:</strong>
-                                                </td>
-                                                <td width="70%"><input type="text" name="modulo" maxlength="20" value='<c:out value='${action.moduloHelper.moduloDTO.modulo}'/>' /></td>
-                                                <td width="70%"><input type="hidden" name="codigoModificacao" value='<c:out value='1'/>' /></td>
-                                            </tr>
-                                        </table>
-
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td align="center">
-                                        Após preencher todo o formulário, clique no botão "Gravar"
-                                    </td>
-                                </tr>
-
-                                <table align="center">
-                                    <tr>
-                                        <td>
-                                            <input type="button" value="Voltar" onclick="document.frmModulo._action.value='cadastro.modulo.Listar';document.frmModulo.submit();" />
-                                        </td>
-                                        <td>
-                                            <input type="submit" value="Gravar" />
-                                        </td>
-                                    </tr>
-                                </table>
+                                <c:set var="registro" value="${action.moduloHelper.moduloDTO}"/>
+                                <%@include file="/WEB-INF/ativo.jspf" %>
                             </table>
+                            <div class="botoes">
+                                <a class="retorno" href="Controller.fwk?_action=cadastro.modulo.Listar">Cancelar</a>
+                                <input type="submit" value="Gravar" />
+                            </div>
                         </form>
 
                         <div id="foot_text"></div>

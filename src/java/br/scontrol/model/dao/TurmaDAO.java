@@ -11,6 +11,17 @@ import java.util.logging.Logger;
 
 public class TurmaDAO extends TabelaDAO {
 
+    // A linha da turma é compartilhada pelos dois tipos de vínculo.
+    public boolean disponivel(int codigo) throws SQLException {
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(
+                "SELECT 1 FROM Turmas WHERE cod_turma = ? AND ativo = 1 FOR UPDATE")) {
+            ps.setInt(1, codigo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     /**
      * Seleciona turma através da chave primária
      * @param TurmaDTO - TurmaDTO com o atributo cod_turma preenchido
@@ -139,11 +150,12 @@ public class TurmaDAO extends TabelaDAO {
     public TurmaDTO verificar(TurmaDTO turmaDTO) throws SQLException {
 
         String sql = "SELECT cod_turma, turma, sigla_turma, ativo "
-                + "FROM turmas WHERE turma = ?";
+                + "FROM turmas WHERE turma = ? AND cod_turma <> ?";
 
         PreparedStatement pStatement = getDatabase().getInstance().prepareStatement(sql);
 
         pStatement.setString(1, turmaDTO.getTurma());
+        pStatement.setInt(2, turmaDTO.getCodigoTurma());
 
         ResultSet resultadoTurma = pStatement.executeQuery();
 

@@ -46,11 +46,12 @@ public class CursoDAO extends TabelaDAO {
     public CursoDTO verificar(CursoDTO cursoDTO) throws SQLException {
 
         String sql = "SELECT cod_curso, curso, duracao_curso, modalidade_curso, ativo "
-                + "FROM Cursos WHERE curso = ?";
+                + "FROM Cursos WHERE curso = ? AND cod_curso <> ?";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
         argumento.setString(1, cursoDTO.getCurso());
+        argumento.setInt(2, cursoDTO.getCodigoCurso());
 
         ResultSet resultadoCurso = argumento.executeQuery();
 
@@ -97,7 +98,7 @@ public class CursoDAO extends TabelaDAO {
         List listaCursos = new ArrayList();
 
         String sql = "Select cod_curso, curso, duracao_curso, modalidade_curso, "
-                + "ativo from Cursos where ativo = 1" + where + " order by curso";
+                + "ativo from Cursos where ativo = 1 " + where + " order by curso";
 
         ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
 
@@ -226,14 +227,15 @@ public class CursoDAO extends TabelaDAO {
     private CursoDTO atualizar(CursoDTO cursoDTO) throws SQLException {
 
          String sql = "UPDATE Cursos SET "
-                + " curso=?, duracao_curso=?, modalidade_curso=? WHERE cod_curso=?";
+                + " curso=?, duracao_curso=?, modalidade_curso=?, ativo=? WHERE cod_curso=?";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 
         argumento.setString(1, cursoDTO.getCurso());
         argumento.setString(2, cursoDTO.getDuracaoCurso());
         argumento.setString(3, cursoDTO.getModalidadeCurso());
-        argumento.setInt(4, cursoDTO.getCodigoCurso());
+        argumento.setInt(4, cursoDTO.isAtivo() ? 1 : 0);
+        argumento.setInt(5, cursoDTO.getCodigoCurso());
 
         argumento.executeUpdate();
 

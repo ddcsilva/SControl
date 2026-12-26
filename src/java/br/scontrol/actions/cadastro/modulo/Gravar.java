@@ -6,66 +6,37 @@ import br.scontrol.model.dto.ModuloDTO;
 import br.scontrol.util.Utilitario;
 import br.scontrol.view.cadastro.modulo.ModuloHelper;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class Gravar extends Action {
 
     private ModuloHelper moduloHelper = new ModuloHelper();
-    int verifica = 0;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        ModuloDAO moduloDAO = new ModuloDAO();
-        ModuloDTO moduloDTO = new ModuloDTO();
-
-        setNextPage("Controller.fwk?_action=cadastro.modulo.Listar");
-
         formularioParaModuloDTO(request);
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuModulo/formulario.jsp");
-        } else {
-            try {
-                 moduloDTO = moduloDAO.verificar(getModuloHelper().getModuloDTO());
-            } catch (SQLException ex) {
-                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-            if (verifica != 1) {
-            if (moduloDTO != null) {
-                this.getErrors().add("Módulo já cadastrado!");
+        ModuloDTO modulo = moduloHelper.getModuloDTO();
+        boolean novo = modulo.getCodigoModulo() == -1;
+        ModuloDAO dao = new ModuloDAO();
+        try {
+            if (getErrorsSize() == 0 && dao.verificar(modulo) != null)
+                getErrors().add("Módulo já cadastrado!");
+            if (getErrorsSize() > 0) {
                 request.setAttribute("action", this);
-                this.setNextPage("Controller.fwk?_action=HTML/menuModulo/formulario.jsp");
-            } else {
-
-                try {
-                    getModuloHelper().setModuloDTO(moduloDAO.gravar(getModuloHelper().getModuloDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
+                return novo ? "HTML/menuModulo/formulario.jsp" : "HTML/menuModulo/formularioAlterar.jsp";
             }
+            dao.gravar(modulo);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Não foi possível gravar o cadastro.", ex);
         }
-        else {
-                try {
-                    getModuloHelper().setModuloDTO(moduloDAO.gravar(getModuloHelper().getModuloDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
-        }
-
+        setNextPage("Controller.fwk?_action=cadastro.modulo.Listar");
         return getNextPage();
     }
 
     private void formularioParaModuloDTO(HttpServletRequest request) {
         ModuloDTO moduloDTO = getModuloHelper().getModuloDTO();
-
-        boolean ativo = (request.getParameter("ativo") != null && request.getParameter("ativo").equals("1") ? true : false);
 
         moduloDTO.setCodigoModulo(Integer.parseInt(request.getParameter("codigoModulo")));
 
@@ -73,12 +44,11 @@ public class Gravar extends Action {
         if (Utilitario.isEmpty(moduloDTO.getModulo())) {
             getErrors().add("Campo MODULO é obrigatório");
         }
-        verifica = (Integer.parseInt(request.getParameter("codigoModificacao")));
 
-        moduloDTO.setAtivo(ativo);
+        moduloDTO.setAtivo(moduloDTO.getCodigoModulo() == -1 || "1".equals(request.getParameter("ativo")));
     }
 
     public ModuloHelper getModuloHelper() {
         return moduloHelper;
     }
-} 
+}

@@ -46,11 +46,12 @@ public class ModuloDAO extends TabelaDAO {
     public ModuloDTO verificar(ModuloDTO moduloDTO) throws SQLException {
 
         String sql = "SELECT cod_modulo, modulo, ativo "
-                + "FROM Modulos WHERE modulo=?";
+                + "FROM Modulos WHERE modulo = ? AND cod_modulo <> ?";
 
         PreparedStatement pStatement = getDatabase().getInstance().prepareStatement(sql);
 
         pStatement.setString(1, moduloDTO.getModulo());
+        pStatement.setInt(2, moduloDTO.getCodigoModulo());
 
         ResultSet resultadoModulo = pStatement.executeQuery();
 

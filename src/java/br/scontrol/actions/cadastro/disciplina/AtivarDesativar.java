@@ -2,47 +2,21 @@ package br.scontrol.actions.cadastro.disciplina;
 
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.DisciplinaDAO;
-import br.scontrol.model.dto.*;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class AtivarDesativar extends Action {
-
-    private DisciplinaDTO disciplinaDTO = null;
-    private DisciplinaDAO disciplinaDAO = new DisciplinaDAO();
-    private int strAtivo;
-    private boolean strAtivo2;
-    private String strMensagem;
-
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
-
-        setNextPage("Controller.fwk?_action=cadastro.disciplina.Listar");
-
-        disciplinaDTO = (DisciplinaDTO) request.getSession().getAttribute("disciplinaDTO");
-
-        if (disciplinaDTO.isAtivo()) {
-            strAtivo = 0;
-            strAtivo2 = true;
-        } else {
-            strAtivo = 1;
-            strAtivo2 = false;
-        }
-
+        int codigo = Integer.parseInt(request.getParameter("codigoDisciplina"));
+        int ativo = Integer.parseInt(request.getParameter("novoEstado"));
+        if (ativo != 0 && ativo != 1) throw new IllegalArgumentException("Estado inválido.");
         try {
-            disciplinaDAO.atualizar(disciplinaDTO.getCodigoDisciplina(), strAtivo);
-            disciplinaDTO.setAtivo(strAtivo2);
-
+            new DisciplinaDAO().atualizar(codigo, ativo);
         } catch (SQLException ex) {
-            Logger.getLogger(AtivarDesativar.class.getName()).log(Level.SEVERE, null, ex);
+            throw new IllegalStateException("Não foi possível atualizar o cadastro.", ex);
         }
-
-        this.getErrors().add(strMensagem);
-      //  request.setAttribute("action", this);
-
-        return getNextPage();
+        return "Controller.fwk?_action=cadastro.disciplina.Listar";
     }
 }

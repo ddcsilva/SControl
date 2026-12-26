@@ -1,207 +1,125 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-
 package br.scontrol.model.dao;
 
 import br.scontrol.model.dto.UsuarioDTO;
+import java.sql.Connection;
 import java.util.List;
 import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- *
+ * Testes sobre os dados fictícios de docker/mysql/seed.sql.
  * @author Danilo
  */
 public class UsuarioDAOTest {
-
-    public UsuarioDAOTest() {
-    }
-
-    @BeforeClass
-    public static void setUpClass() throws Exception {
-    }
-
-    @AfterClass
-    public static void tearDownClass() throws Exception {
-    }
+    private UsuarioDAO dao;
+    private Connection conexao;
+    private UsuarioDTO novo;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
+        TabelaDAO.iniciarRequisicao();
+        dao = new UsuarioDAO();
+        conexao = dao.getDatabase().getInstance();
+        conexao.setAutoCommit(false);
+        novo = new UsuarioDTO();
+        novo.setCodigoUsuario(-1);
+        novo.setUsuario("teste.junit");
+        novo.setSenha("teste");
+        novo.setNome("Aluno de teste");
+        novo.setMatricula("900001");
+        novo.setTipoUsuario(3);
+        novo.setAtivo(true);
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
+        try {
+            if (conexao != null) conexao.rollback();
+        } finally {
+            TabelaDAO.encerrarRequisicao();
+        }
     }
 
-    /**
-     * Test of validarLogin method, of class UsuarioDAO.
-     */
     @Test
     public void testValidarLogin() throws Exception {
-        System.out.println("validarLogin");
-        String usuario = "";
-        String senha = "";
-        UsuarioDAO instance = new UsuarioDAO();
-        UsuarioDTO expResult = null;
-        UsuarioDTO result = instance.validarLogin(usuario, senha);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertNull(dao.validarLogin("aluno", "invalida"));
+        assertEquals(3, dao.validarLogin("aluno", "aluno").getTipoUsuario());
     }
 
-    /**
-     * Test of selecionar method, of class UsuarioDAO.
-     */
     @Test
     public void testSelecionar() throws Exception {
-        System.out.println("selecionar");
-        UsuarioDTO usuarioDTO = null;
-        UsuarioDAO instance = new UsuarioDAO();
-        UsuarioDTO expResult = null;
-        UsuarioDTO result = instance.selecionar(usuarioDTO);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertNull(dao.selecionar(novo));
+        novo.setCodigoUsuario(2);
+        assertEquals("professor", dao.selecionar(novo).getUsuario());
     }
 
-    /**
-     * Test of verificar method, of class UsuarioDAO.
-     */
     @Test
     public void testVerificar() throws Exception {
-        System.out.println("verificar");
-        UsuarioDTO usuarioDTO = null;
-        UsuarioDAO instance = new UsuarioDAO();
-        UsuarioDTO expResult = null;
-        UsuarioDTO result = instance.verificar(usuarioDTO);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertNull(dao.verificar(novo));
+        novo.setMatricula("0003");
+        assertEquals(4, dao.verificar(novo).getCodigoUsuario());
+        novo.setCodigoUsuario(4);
+        assertNull(dao.verificar(novo));
     }
 
-    /**
-     * Test of listar method, of class UsuarioDAO.
-     */
     @Test
     public void testListar() throws Exception {
-        System.out.println("listar");
-        String where = "";
-        UsuarioDAO instance = new UsuarioDAO();
-        List expResult = null;
-        List result = instance.listar(where);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        List usuarios = dao.listar("");
+        assertFalse(usuarios.isEmpty());
+        for (Object item : usuarios) assertTrue(((UsuarioDTO) item).getCodigoUsuario() != 1);
     }
 
-    /**
-     * Test of listarAlunos method, of class UsuarioDAO.
-     */
     @Test
     public void testListarAlunos() throws Exception {
-        System.out.println("listarAlunos");
-        String where = "";
-        UsuarioDAO instance = new UsuarioDAO();
-        List expResult = null;
-        List result = instance.listarAlunos(where);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        List alunos = dao.listarAlunos("");
+        assertEquals(10, alunos.size());
+        for (Object item : alunos) assertEquals(3, ((UsuarioDTO) item).getTipoUsuario());
     }
 
-    /**
-     * Test of listarAlunosTurma method, of class UsuarioDAO.
-     */
     @Test
     public void testListarAlunosTurma() throws Exception {
-        System.out.println("listarAlunosTurma");
-        String turma = "";
-        UsuarioDAO instance = new UsuarioDAO();
-        List expResult = null;
-        List result = instance.listarAlunosTurma(turma);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals(5, dao.listarAlunosTurma("1").size());
+        assertTrue(dao.listarAlunosTurma("0").isEmpty());
     }
 
-    /**
-     * Test of listarProfessores method, of class UsuarioDAO.
-     */
     @Test
     public void testListarProfessores() throws Exception {
-        System.out.println("listarProfessores");
-        String where = "";
-        UsuarioDAO instance = new UsuarioDAO();
-        List expResult = null;
-        List result = instance.listarProfessores(where);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        List professores = dao.listarProfessores("");
+        assertEquals(4, professores.size());
+        for (Object item : professores) assertEquals(2, ((UsuarioDTO) item).getTipoUsuario());
     }
 
-    /**
-     * Test of gravar method, of class UsuarioDAO.
-     */
     @Test
     public void testGravar() throws Exception {
-        System.out.println("gravar");
-        UsuarioDTO usuarioDTO = null;
-        UsuarioDAO instance = new UsuarioDAO();
-        UsuarioDTO expResult = null;
-        UsuarioDTO result = instance.gravar(usuarioDTO);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        dao.gravar(novo);
+        novo.setNome("Nome alterado");
+        novo.setSenha("");
+        dao.gravar(novo);
+        assertEquals("Nome alterado", dao.validarLogin("teste.junit", "teste").getNome());
     }
 
-    /**
-     * Test of inserir method, of class UsuarioDAO.
-     */
     @Test
     public void testInserir() throws Exception {
-        System.out.println("inserir");
-        UsuarioDTO usuarioDTO = null;
-        UsuarioDAO instance = new UsuarioDAO();
-        UsuarioDTO expResult = null;
-        UsuarioDTO result = instance.inserir(usuarioDTO);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        dao.inserir(novo);
+        assertTrue(novo.getCodigoUsuario() > 0);
+        assertEquals(novo.getMatricula(), dao.selecionar(novo).getMatricula());
     }
 
-    /**
-     * Test of atualizar method, of class UsuarioDAO.
-     */
     @Test
     public void testAtualizar() throws Exception {
-        System.out.println("atualizar");
-        Integer codigoUsuario = null;
-        int ativo = 0;
-        UsuarioDAO instance = new UsuarioDAO();
-        instance.atualizar(codigoUsuario, ativo);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        dao.inserir(novo);
+        dao.atualizar(novo.getCodigoUsuario(), 0);
+        assertNull(dao.validarLogin("teste.junit", "teste"));
+        dao.atualizar(novo.getCodigoUsuario(), 1);
+        assertNotNull(dao.validarLogin("teste.junit", "teste"));
     }
 
-    /**
-     * Test of excluir method, of class UsuarioDAO.
-     */
     @Test
     public void testExcluir() throws Exception {
-        System.out.println("excluir");
-        UsuarioDTO usuarioDTO = null;
-        UsuarioDAO instance = new UsuarioDAO();
-        UsuarioDTO expResult = null;
-        UsuarioDTO result = instance.excluir(usuarioDTO);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        dao.inserir(novo);
+        dao.excluir(novo);
+        assertNull(dao.selecionar(novo));
     }
-
 }

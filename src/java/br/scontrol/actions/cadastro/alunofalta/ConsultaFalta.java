@@ -2,6 +2,8 @@ package br.scontrol.actions.cadastro.alunofalta;
 
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.DisciplinaDAO;
+import br.scontrol.model.dao.ModuloDAO;
+import br.scontrol.model.dto.ModuloDTO;
 import br.scontrol.model.dao.PresencaDAO;
 import br.scontrol.model.dto.DisciplinaDTO;
 import br.scontrol.model.dto.PresencaDTO;
@@ -33,6 +35,15 @@ public class ConsultaFalta extends Action {
 
         setNextPage("HTML/menuAluno/listarFaltas.jsp");
 
+        ModuloDTO periodo = new ModuloDTO();
+        periodo.setCodigoModulo(modulo);
+        try {
+            periodo = new ModuloDAO().selecionar(periodo);
+            if (periodo == null) throw new IllegalArgumentException("Módulo inválido.");
+            request.setAttribute("periodo", periodo);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Não foi possível consultar o módulo.", ex);
+        }
         preencherListaCursos();
         preencherDisciplinas();
         TotalPresencao totalPresenca;
@@ -45,19 +56,19 @@ public class ConsultaFalta extends Action {
             totalPresenca.setDisciplina(disciplina);
             for (Object objeto : faltas) {
                 presenca = (PresencaDTO) objeto;
-                if(presenca.getChaveDTO().getDisciplinaDTO().equals(disciplinaObjeto)){
+                if(presenca.getChaveDTO().getDisciplinaDTO().getCodigoDisciplina() == disciplina.getCodigoDisciplina()){
                     numeroAula += presenca.getTotalAula();
                     numeroFalta += presenca.getPresenca();
                 }
             }
             totalPresenca.setNumeroAula(numeroAula);
             totalPresenca.setFaltas(numeroAula - numeroFalta);
-            listaFaltas.add(totalPresenca);
+            if (numeroAula > 0) listaFaltas.add(totalPresenca);
             numeroAula = 0;
             numeroFalta = 0;
         }       
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

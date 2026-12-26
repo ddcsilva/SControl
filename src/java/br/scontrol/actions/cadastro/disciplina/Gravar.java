@@ -6,66 +6,37 @@ import br.scontrol.model.dto.DisciplinaDTO;
 import br.scontrol.util.Utilitario;
 import br.scontrol.view.cadastro.disciplina.DisciplinaHelper;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class Gravar extends Action {
 
     private DisciplinaHelper disciplinaHelper = new DisciplinaHelper();
-    int verifica = 0;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        DisciplinaDAO disciplinaDAO = new DisciplinaDAO();
-        DisciplinaDTO disciplinaDTO = new DisciplinaDTO();
-
-        setNextPage("Controller.fwk?_action=cadastro.disciplina.Listar");
-
         formularioParaDisciplinaDTO(request);
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuDisciplina/formulario.jsp");
-        } else {
-            try {
-               disciplinaDTO = disciplinaDAO.verificar(getDisciplinaHelper().getDisciplinaDTO());
-            } catch (SQLException ex) {
-                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-            if (verifica != 1) {
-            if (disciplinaDTO != null) {
-                this.getErrors().add("Disciplina já cadastrada!");
+        DisciplinaDTO disciplina = disciplinaHelper.getDisciplinaDTO();
+        boolean novo = disciplina.getCodigoDisciplina() == -1;
+        DisciplinaDAO dao = new DisciplinaDAO();
+        try {
+            if (getErrorsSize() == 0 && dao.verificar(disciplina) != null)
+                getErrors().add("Disciplina já cadastrada!");
+            if (getErrorsSize() > 0) {
                 request.setAttribute("action", this);
-                this.setNextPage("Controller.fwk?_action=HTML/menuDisciplina/formulario.jsp");
-            } else {
-
-                try {
-                    getDisciplinaHelper().setDisciplinaDTO(disciplinaDAO.gravar(getDisciplinaHelper().getDisciplinaDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
+                return novo ? "HTML/menuDisciplina/formulario.jsp" : "HTML/menuDisciplina/formularioAlterar.jsp";
             }
-        } else {
-                try {
-                    getDisciplinaHelper().setDisciplinaDTO(disciplinaDAO.gravar(getDisciplinaHelper().getDisciplinaDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                      }
-                 }
-            }
-
-
+            dao.gravar(disciplina);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Não foi possível gravar o cadastro.", ex);
+        }
+        setNextPage("Controller.fwk?_action=cadastro.disciplina.Listar");
         return getNextPage();
     }
 
     private void formularioParaDisciplinaDTO(HttpServletRequest request) {
         DisciplinaDTO disciplinaDTO = getDisciplinaHelper().getDisciplinaDTO();
-
-        boolean ativo = (request.getParameter("ativo") != null && request.getParameter("ativo").equals("1") ? true : false);
 
         disciplinaDTO.setCodigoDisciplina(Integer.parseInt(request.getParameter("codigoDisciplina")));
 
@@ -73,14 +44,12 @@ public class Gravar extends Action {
         if (Utilitario.isEmpty(disciplinaDTO.getDisciplina())) {
             getErrors().add("Campo DISCIPLINA é obrigatório");
         }
-        verifica = (Integer.parseInt(request.getParameter("codigoModificacao")));
         disciplinaDTO.setSiglaDisciplina(request.getParameter("siglaDisciplina"));
 
-        disciplinaDTO.setAtivo(ativo);
-
+        disciplinaDTO.setAtivo(disciplinaDTO.getCodigoDisciplina() == -1 || "1".equals(request.getParameter("ativo")));
     }
 
     public DisciplinaHelper getDisciplinaHelper() {
         return disciplinaHelper;
     }
-} 
+}

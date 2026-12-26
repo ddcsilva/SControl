@@ -1,5 +1,6 @@
 package br.scontrol.actions.cadastro.cursodisciplina;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.CursoDisciplinaDAO;
 import br.scontrol.model.dto.CursoDisciplinaDTO;
@@ -14,14 +15,14 @@ public class Excluir extends Action {
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        setNextPage("Controller.fwk?_action=cadastro.cursodisciplina.ListarCurso");
+        setNextPage(Vinculo.listaCursos(request));
 
         int codigoCursoDisciplina = Integer.parseInt(request.getParameter("codigoCursoDisciplina"));
         cursoDisciplinaDTO.setCodigoCursoDisciplina(codigoCursoDisciplina);
 
         excluirCursoDisciplina();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

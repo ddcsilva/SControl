@@ -1,13 +1,13 @@
-<%@page contentType="text/html" pageEncoding="ISO-8859-1"%>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
 <%
-//Verifica se está logado
+//Verifica se estÃ¡ logado
             if (session.getValue("sessaoUsuarioLogado") == null) {
-                request.getSession().setAttribute("sessaoMensagem", "Você não está logado, utilize o formulário abaixo.");
+                request.getSession().setAttribute("sessaoMensagem", "VocÃª nÃ£o estÃ¡ logado, utilize o formulÃ¡rio abaixo.");
                 pageContext.forward("/HTML/erro/erro.jsp");
             }
 %>
@@ -16,8 +16,8 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" />
-        <script language="javascript" src="javaScript/validaSenha.js" type="text/javascript"></script>
+        <%@include file="/WEB-INF/estilo.jspf" %>
+        <script type="text/javascript" src="javaScript/validaSenha.js?v=2010-3"></script>
     </head>
     <body>
         <!-- topo -->
@@ -27,6 +27,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- main -->
         <div id="content">
@@ -41,118 +42,40 @@
                         <div id="text_top_right"></div>
                     </div>
                     <div id="text_body">
-                        <h1><center>Cadastro de Usuário</center></h1>
-
-                        <form action="Controller.fwk" method="post" name="frmUsuario">
+                        <h1>Cadastrar UsuÃ¡rio</h1>
+                        <form action="Controller.fwk" method="post" name="frmUsuario" class="cadastro">
                             <input type="hidden" name="_action" value="cadastro.usuario.Gravar" />
-
-                            <table cellspacing="3" cellpadding="0" width="95%" align="CENTER" border="0">
-                                <tr align="center">
+                            <input type="hidden" name="cod_usuario" value='<c:out value='${action.usuarioHelper.usuarioDTO.codigoUsuario}'/>' />
+                            <p>Os campos em <strong>negrito</strong> sÃ£o obrigatÃ³rios.</p>
+                            <%@include file="/WEB-INF/erros.jspf" %>
+                            <table class="campos" align="center">
+                                <tr>
+                                    <td align="right"><label for="usuario"><strong>UsuÃ¡rio:</strong></label></td>
+                                    <td><input type="text" name="usuario" id="usuario" maxlength="20" value='<c:out value='${action.usuarioHelper.usuarioDTO.usuario}'/>' /></td>
+                                </tr>
+                                <%@include file="/WEB-INF/senha.jspf" %>
+                                <tr>
+                                    <td align="right"><label for="nome"><strong>Nome:</strong></label></td>
+                                    <td><input type="text" name="nome" id="nome" maxlength="50" value='<c:out value='${action.usuarioHelper.usuarioDTO.nome}'/>' /></td>
+                                </tr>
+                                <tr>
+                                    <td align="right"><label for="matricula"><strong>MatrÃ­cula:</strong></label></td>
+                                    <td><input type="text" name="matricula" id="matricula" pattern="[0-9]+" title="Informe apenas nÃºmeros" maxlength="10" value='<c:out value='${action.usuarioHelper.usuarioDTO.matricula}'/>' /></td>
+                                </tr>
+                                <tr>
+                                    <td align="right"><label for="tipoUsuario">Tipo de UsuÃ¡rio:</label></td>
                                     <td>
-                                        Esta área será utilizada para cadastrar os
-                                        <strong> usuários disponíveis na instituição de ensino </strong>.
-                                        <br />
-                                        <strong> Atenção: </strong> os campos em
-                                        <strong> NEGRITO </strong> são de preenchimento obrigatório
+                                        <select name="tipoUsuario" id="tipoUsuario">
+                                            <option value="3">Aluno</option>
+                                            <option value="2" <c:if test="${action.usuarioHelper.usuarioDTO.tipoUsuario == 2}">selected="selected"</c:if>>Professor</option>
+                                        </select>
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td>
-                                        <c:if test="${action != null && action.errorsSize>0}">
-                                            <center>
-                                                <c:forEach items="${action.errors}" var="erro">
-                                                    <font color="#FF4500"><center><b>
-                                                                <c:out value="${erro}" default="" />
-                                                            </b></center></font>
-                                                        </c:forEach>
-                                            </center>
-                                        </c:if>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-
-                                        <table width="100%" border="0">
-                                            <tr>
-                                                <td align="right" width="45%">
-                                                </td>
-                                                <input type="hidden" name="cod_usuario" value='<c:out value='${action.usuarioHelper.usuarioDTO.codigoUsuario}'/>' />
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Usuário:</strong>
-                                                </td>
-                                                <td width="70%"><input type="text" name="usuario" maxlength="20" value='<c:out value='${action.usuarioHelper.usuarioDTO.usuario}'/>' /></td>
-                                                <td width="70%"><input type="hidden" name="codigoModificacao" value='<c:out value='0'/>' /></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Senha:</strong>
-                                                </td>
-                                                <td width="70%"><input type="password" name="senha" id="senha" maxlength="20" value='<c:out value='${action.usuarioHelper.usuarioDTO.senha}'/>' onkeyup="checa_seguranca('senha', 'pass');" /></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Complexidade:</strong>
-                                                </td>
-                                                <td width="70%" id="pass"></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Confirma Senha:</strong>
-                                                </td>
-                                                <td width="70%"><input type="password" name="confirmaSenha" maxlength="20" value='<c:out value='${action.usuarioHelper.usuarioDTO.senha}'/>' /></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Nome:</strong>
-                                                </td>
-                                                <td width="70%"><input type="text" name="nome" maxlength="50" value='<c:out value='${action.usuarioHelper.usuarioDTO.nome}'/>' /></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    <strong>Matrícula:</strong>
-                                                </td>
-                                                <td width="70%"><input type="text" name="matricula" maxlength="10" onKeyPress="javascript: return AceitaNumero(event);" value='<c:out value='${action.usuarioHelper.usuarioDTO.matricula}'/>' /></td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    Tipo de Usuário:
-                                                </td>
-                                                <td width="70%">
-                                                    <select name="tipoUsuario">
-                                                        <option selected="selected" value="3">Aluno</option>
-                                                        <option value="2">Professor</option>
-                                                    </select>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td align="right" width="30%">
-                                                    Ativo:
-                                                </td>
-                                                <td width="70%"><input type=checkbox name="ativo" value='1' <c:if test='${action.usuarioHelper.usuarioDTO.ativo}'>checked</c:if> /></td>
-                                            </tr>
-                                        </table>
-
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td align="center">
-                                        Após preencher todo o formulário, clique no botão "Gravar"
-                                    </td>
-                                </tr>
-
-                                <table align="center">
-                                    <tr>
-                                        <td>
-                                            <input type="button" value="Voltar" onclick="document.frmUsuario._action.value='cadastro.usuario.Listar';document.frmUsuario.submit();" />
-                                        </td>
-                                        <td>
-                                            <input type="submit" value="Gravar" />
-                                        </td>
-                                    </tr>
-                                </table>
                             </table>
+                            <div class="botoes">
+                                <a class="retorno" href="Controller.fwk?_action=cadastro.usuario.Listar">Cancelar</a>
+                                <input type="submit" value="Gravar" />
+                            </div>
                         </form>
 
                         <div id="foot_text"></div>

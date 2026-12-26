@@ -1,0 +1,3 @@
+<c:forEach items="${action.errors}" var="erro">
+    <div class="aviso" role="alert"><c:out value="${erro}"/></div>
+</c:forEach>

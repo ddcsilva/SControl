@@ -17,7 +17,7 @@ public class Inserir extends Action {
         int codigoCurso = -1;
         getCursoHelper().getCursoDTO().setCodigoCurso(codigoCurso);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

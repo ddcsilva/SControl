@@ -6,64 +6,37 @@ import br.scontrol.model.dto.TurmaDTO;
 import br.scontrol.util.Utilitario;
 import br.scontrol.view.cadastro.turma.TurmaHelper;
 import java.sql.SQLException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 public class Gravar extends Action {
 
     private TurmaHelper turmaHelper = new TurmaHelper();
-    int verifica = 0;
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        TurmaDAO turmaDAO = new TurmaDAO();
-        TurmaDTO turmaDTO = new TurmaDTO();
-
-        setNextPage("Controller.fwk?_action=cadastro.turma.Listar");
-
         formularioParaTurmaDTO(request);
-
-        if (getErrorsSize() > 0) {
-            request.getSession().setAttribute("action", this);
-            setNextPage("Controller.fwk?_action=HTML/menuTurma/formulario.jsp");
-        } else {
-            try {
-                turmaDTO = turmaDAO.verificar(getTurmaHelper().getTurmaDTO());
-                }
-             catch (SQLException ex) {
-                Logger.getLogger(Gravar.class.getName()).log(Level.SEVERE, null, ex);
-            }
-
-            if (verifica != 1) {
-            if (turmaDTO != null) {
-                this.getErrors().add("Turma já cadastrada!");
+        TurmaDTO turma = turmaHelper.getTurmaDTO();
+        boolean novo = turma.getCodigoTurma() == -1;
+        TurmaDAO dao = new TurmaDAO();
+        try {
+            if (getErrorsSize() == 0 && dao.verificar(turma) != null)
+                getErrors().add("Turma já cadastrada!");
+            if (getErrorsSize() > 0) {
                 request.setAttribute("action", this);
-                this.setNextPage("Controller.fwk?_action=HTML/menuTurma/formulario.jsp");
-            } else {
-                try {
-                    getTurmaHelper().setTurmaDTO(turmaDAO.gravar(getTurmaHelper().getTurmaDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
+                return novo ? "HTML/menuTurma/formulario.jsp" : "HTML/menuTurma/formularioAlterar.jsp";
             }
-        } else {
-                try {
-                    getTurmaHelper().setTurmaDTO(turmaDAO.gravar(getTurmaHelper().getTurmaDTO()));
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
+            dao.gravar(turma);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Não foi possível gravar o cadastro.", ex);
         }
+        setNextPage("Controller.fwk?_action=cadastro.turma.Listar");
         return getNextPage();
     }
 
     private void formularioParaTurmaDTO(HttpServletRequest request) {
         TurmaDTO turmaDTO = getTurmaHelper().getTurmaDTO();
-
-        boolean ativo = (request.getParameter("ativo") != null && request.getParameter("ativo").equals("1") ? true : false);
 
         turmaDTO.setCodigoTurma(Integer.parseInt(request.getParameter("codigoTurma")));
 
@@ -71,15 +44,13 @@ public class Gravar extends Action {
         if (Utilitario.isEmpty(turmaDTO.getTurma())) {
             getErrors().add("Campo TURMA é obrigatório");
         }
-        verifica = (Integer.parseInt(request.getParameter("codigoModificacao")));
 
         turmaDTO.setSiglaTurma(request.getParameter("siglaTurma"));
         if (Utilitario.isEmpty(turmaDTO.getSiglaTurma())) {
             getErrors().add("Campo SIGLA é obrigatório");
         }
 
-        turmaDTO.setAtivo(ativo);
-
+        turmaDTO.setAtivo(turmaDTO.getCodigoTurma() == -1 || "1".equals(request.getParameter("ativo")));
     }
 
     public TurmaHelper getTurmaHelper() {

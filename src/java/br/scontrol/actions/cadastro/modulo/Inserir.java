@@ -17,7 +17,7 @@ public class Inserir extends Action {
         int codigoModulo = -1;
         getModuloHelper().getModuloDTO().setCodigoModulo(codigoModulo);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

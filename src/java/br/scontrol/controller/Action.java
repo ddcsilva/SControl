@@ -14,13 +14,13 @@ public abstract class Action
 {
 
     private List errors; // armazena a lista de erros ocorridos na Action
-    private String nextPage; // pr�xima p�gina 
-    
+    private String nextPage; // próxima página
+
     /**
-     * M�todo chamado pelo Controller ao instanciar a Action
+     * Método chamado pelo Controller ao instanciar a Action
      * @param HttpServletResponse
      * @param HttpServletRequest
-     * @return String - pr�xima p�gina a ser exibida
+     * @return String - próxima página a ser exibida
      */
     public String execute(HttpServletResponse response, HttpServletRequest request)
     {
@@ -43,10 +43,10 @@ public abstract class Action
     public void setNextPage(String proximaPagina) {
         this.nextPage = proximaPagina;
     }
-    
+
     public int getErrorsSize(){
         return getErrors().size();
     }
-    
-    
+
+
 }

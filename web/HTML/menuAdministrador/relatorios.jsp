@@ -16,7 +16,7 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/style.css" rel="stylesheet" type="text/css" />
+        <%@include file="/WEB-INF/estilo.jspf" %>
     </head>
     <body>
         <!-- topo -->
@@ -30,13 +30,7 @@
             <div id="left_header"></div>
             <div id="right_header"></div>
         </div>
-        <div id="menu">
-            <ul>
-                <li><a href="Controller.fwk?_action=HTML/menuAdministrador/administrador.jsp">Principal</a></li>
-                <li><a href="Controller.fwk?_action=HTML/menuAdministrador/cadastros.jsp">Cadastros</a></li>
-                <li><a href="Controller.fwk?_action=login.Logoff">Logoff</a></li>
-            </ul>
-        </div>
+        <jsp:include page="/WEB-INF/menu.jsp" />
         <!--fim topo -->
         <!-- corpo -->
         <div id="content">
@@ -51,25 +45,15 @@
                         <div id="text_top_right"></div>
                     </div>
                     <div id="text_body">
-                        <h1><center>Escolha o relatório desejado:</center></h1>
-                        <table align="center" border="0" cellpadding="0" cellspacing="0">
-                            <form action="Controller.fwk" method="post" name="frmListar">
-                                <table width="60%" align="center" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td align="center" width="25%">ALUNOS</td>
-                                        <td align="center" width="25%">PROFESSORES</td>
-                                        <td align="center" width="25%">CURSOS</td>
-                                        <td align="center" width="25%">DISCIPLINAS</td>
-                                    </tr>
-                                    <tr>
-                                        <td align="center" width="25%">HISTÓRICO DE INCLUSÕES</td>
-                                        <td align="center" width="25%">HISTÓRICO DE MODIFICAÇÕES</td>
-                                        <td align="center" width="25%">HISTÓRICO DE EXCLUSÕES</td>
-                                        <td align="center" width="25%">DISCIPLINAS</td>
-                                    </tr>
-                                </table>
-                            </form>
-                        </table>
+                        <h1>Relatórios em PDF</h1>
+                        <div class="opcoes relatorios">
+                            <a href="Controller.fwk?_action=pdf.DownloadAluno">Alunos</a>
+                            <a href="Controller.fwk?_action=pdf.DownloadProfessor">Professores</a>
+                            <a href="Controller.fwk?_action=pdf.DownloadCurso">Cursos</a>
+                            <a href="Controller.fwk?_action=pdf.DownloadDisciplina">Disciplinas</a>
+                            <a href="Controller.fwk?_action=pdf.DownloadModulo">Módulos</a>
+                            <a href="Controller.fwk?_action=pdf.DownloadTurma">Turmas</a>
+                        </div>
                         <div id="foot_text"></div>
                     </div>
                     <div id="text_bottom">

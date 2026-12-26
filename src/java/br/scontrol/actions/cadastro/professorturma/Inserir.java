@@ -1,5 +1,6 @@
 package br.scontrol.actions.cadastro.professorturma;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
 import br.scontrol.view.cadastro.professorturma.ProfessorTurmaHelper;
 import javax.servlet.http.HttpServletRequest;
@@ -11,13 +12,14 @@ public class Inserir extends Action {
 
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
+        Vinculo.usuario(request, "codigoUsuario", 2);
 
         setNextPage("HTML/menuProfessorTurma/formulario.jsp");
 
         int codigoProfessorTurma = -1;
         getProfessorTurmaHelper().getProfessorTurmaDTO().setCodigoProfessorTurma(codigoProfessorTurma);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

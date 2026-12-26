@@ -3,17 +3,17 @@ package br.scontrol.controller;
 import java.util.*;
 
 /**
- * Cole��o de m�todos para aux�lio na apresenta��o dos componenes HTML com JSTL
+ * Coleção de métodos para auxílio na apresentação dos componenes HTML com JSTL
  *
  */
 public class HTML
 {
 
     /**
-     * Cria lista de op��es ( list, combo, check, radio, etc )
-     * @param String[] - valores do atributo (value, option) da tag  HTML 
-     * @param String[] - valores que ser�o exibidos
-     * @param String   - valor que ser� marcado ao apresentar as op��es dispon�veis
+     * Cria lista de opções ( list, combo, check, radio, etc )
+     * @param String[] - valores do atributo (value, option) da tag  HTML
+     * @param String[] - valores que serão exibidos
+     * @param String   - valor que será marcado ao apresentar as opções disponíveis
      * @return Collection - lista de objetos da classe Option configurada
      */
     public static Collection createListOptions(String values[], String labels[], String selectedValue)
@@ -31,9 +31,9 @@ public class HTML
     }
 
     /**
-     * Cria lista de op��es com label vazio ( null )
+     * Cria lista de opções com label vazio ( null )
      * @param String[] - valores do atributo ( value, option ) da tag HTML
-     * @param String   - valor que ser� selecionado ao apresentar as op��es dispon�veis
+     * @param String   - valor que será selecionado ao apresentar as opções disponíveis
      * @return Collection - lista de objetos da classe Option configurada
      */
     public static Collection createListOptions(String values[], String selectedValue)
@@ -44,12 +44,12 @@ public class HTML
         return optionsList;
     }
 
-    
+
     /**
-     * Cria lista de multiplas op��es ( list, combo, check, radio, etc )
-     * @param String[] - valores do atributo (value, option) da tag  HTML 
-     * @param String[] - valores que ser�o exibidos
-     * @param String[] - valores que ser�o marcado ao apresentar as op��es dispon�veis
+     * Cria lista de multiplas opções ( list, combo, check, radio, etc )
+     * @param String[] - valores do atributo (value, option) da tag  HTML
+     * @param String[] - valores que serão exibidos
+     * @param String[] - valores que serão marcado ao apresentar as opções disponíveis
      * @return Collection - lista de objetos da classe Option configurada
      */
     public static Collection createListOptionsMultiSelect(String values[], String labels[], String selectedValues[])
@@ -70,9 +70,9 @@ public class HTML
     }
 
     /**
-     * Cria lista de multiplas op��es com label vazios (null)
-     * @param String[] - valores do atributo (value, option) da tag  HTML 
-     * @param String[] - valores que ser�o marcado ao apresentar as op��es dispon�veis
+     * Cria lista de multiplas opções com label vazios (null)
+     * @param String[] - valores do atributo (value, option) da tag  HTML
+     * @param String[] - valores que serão marcado ao apresentar as opções disponíveis
      * @return Collection - lista de objetos da classe Option configurada
      */
     public static Collection createOptionsMultiSelect(String values[], String selectedValue[])
@@ -84,7 +84,7 @@ public class HTML
     }
 
     /**
-     * Seleciona multiplas op��es em uma lista de objetos da classe Option
+     * Seleciona multiplas opções em uma lista de objetos da classe Option
      * @param List - lista de objetos da classe Option preenchido
      * @param String[] - lista de valores a serem encontrados e selecionados (Option.selected=true)
      * @return List - lista de objeto da classe Option configurados
@@ -109,7 +109,7 @@ public class HTML
     }
 
     /**
-     * Seleciona op��o em uma lista de objetos da classe Option
+     * Seleciona opção em uma lista de objetos da classe Option
      * @param List - lista de objetos da classe Option preenchido
      * @param String - valor a ser encontrado e selecionado ( Option.selected = true)
      * @return List - lista de objetos da clsse Option configurados
@@ -143,8 +143,8 @@ public class HTML
     /**
      * Seleciona/Desmarca toda uma lista de objetos Option
      * @param List - lista de objetos da classe Option
-     * @param bollean - op��o para o atributo 'selected'
-     * @return Collection - lista de objetos 
+     * @param bollean - opção para o atributo 'selected'
+     * @return Collection - lista de objetos
      */
     private static Collection allOption(List optionsList, boolean select)
     {

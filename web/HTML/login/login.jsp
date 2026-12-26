@@ -10,9 +10,9 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <title>.:: S-Control ::.</title>
-        <link href="CSS/styleLogin.css" rel="stylesheet" type="text/css" />
+        <%@include file="/WEB-INF/estilo.jspf" %>
     </head>
-    <body>
+    <body class="login">
         <!-- topo -->
         <div id="logo">
             <a href="#">S-Control</a>
@@ -39,33 +39,24 @@
                     </div>
                     <div id="text_body" align="center">
                         <h1>Tela de Login</h1>
-                        <c:if test="${action != null && action.errorsSize>0}">
-                            <font face="Verdana" size="2" color="#FF4500">
-                                <strong>
-                                    <c:forEach items="${action.errors}" var="erro">
-                                        <c:out value="${erro}" default="" />
-                                    </c:forEach>
-                                </strong>
-                            </font>
-                        </c:if>
-                        <br />
+                        <%@include file="/WEB-INF/erros.jspf" %>
                         <form action="Controller.fwk" method="post" name="frmLogin">
                             <input type='hidden' name='_action' value="login.ValidarLogin" />
                             <table width="180" border="0" align="center" cellspacing="1" cellpadding="0">
                                 <tr>
                                     <td>
-                                        <b>Usuário:</b>
+                                        <label for="usuario">Usuário</label>
                                     </td>
                                     <td>
-                                        <input type="text" name="usuario" alt="Usuário" maxlength="20" size="15" value="<c:out value='${action.usuarioDTO.usuario}' default=''/>" />
+                                        <input type="text" name="usuario" id="usuario" alt="Usuário" maxlength="20" size="15" value="<c:out value='${action.usuarioDTO.usuario}' default=''/>" />
                                     </td>
                                 </tr>
                                 <tr>
                                     <td>
-                                        <b>Senha:</b>
+                                        <label for="senha">Senha</label>
                                     </td>
                                     <td>
-                                        <input type="password" name="senha" alt="Senha" maxlength="20" size="15" value="<c:out value='${action.usuarioDTO.senha}' default=''/>" />
+                                        <input type="password" name="senha" id="senha" alt="Senha" maxlength="20" size="15" value="" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -97,7 +88,7 @@
                 &copy; Copyright 2010 <b>S-Control</b>
             </div>
             <div id="right_footer">
-                Desenvolvido por Danilo e Lore
+                Criado por Danilo e Lore
             </div>
         </div>
         <!-- fim do rodapé -->

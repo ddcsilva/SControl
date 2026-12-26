@@ -21,7 +21,7 @@ public class Excluir extends Action {
 
         excluirAlunoTurma();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

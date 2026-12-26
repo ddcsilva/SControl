@@ -28,10 +28,10 @@ public class Listar extends Action {
 
         preencherListaNotas(turmaEscolhida, disciplinaEscolhida, cursoEscolhido);
 
-        request.getSession().setAttribute("turmaEscolhida", turmaEscolhida);
-        request.getSession().setAttribute("disciplinaEscolhida", disciplinaEscolhida);
-        request.getSession().setAttribute("cursoEscolhido", cursoEscolhido);
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("turmaEscolhida", turmaEscolhida);
+        request.setAttribute("disciplinaEscolhida", disciplinaEscolhida);
+        request.setAttribute("cursoEscolhido", cursoEscolhido);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

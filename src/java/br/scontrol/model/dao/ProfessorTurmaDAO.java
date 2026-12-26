@@ -28,7 +28,7 @@ public class ProfessorTurmaDAO extends TabelaDAO {
      **/
     public ProfessorTurmaDTO selecionar(ProfessorTurmaDTO professorTurmaDTO) throws SQLException {
 
-        String sql = "Select p.usuario_fk, p.turma_fk, u.ativo from Professores_turmas p "
+        String sql = "Select p.cod_professores_turmas, u.nome, t.turma from Professores_turmas p "
                 + " inner join Usuarios u on p.usuario_fk = u.cod_usuario "
                 + " inner join Turmas t on p.turma_fk = t.cod_turma where p.cod_professores_turmas = ? and u.ativo = 1";
 
@@ -88,9 +88,13 @@ public class ProfessorTurmaDAO extends TabelaDAO {
 
         String sql = "Select p.cod_professores_turmas, u.nome, u.ativo, t.turma from Professores_turmas p "
                 + "inner join Usuarios u on p.usuario_fk = u.cod_usuario "
-                + "inner join Turmas t on p.turma_fk = t.cod_turma where cod_usuario = " + where + " and u.ativo = 1 " + orderBy;
+                + "inner join Turmas t on p.turma_fk = t.cod_turma where (? IS NULL OR cod_usuario = ?) and u.ativo = 1 " + orderBy;
 
-        ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
+        PreparedStatement consulta = getDatabase().getInstance().prepareStatement(sql);
+        Integer codigo = "".equals(where) ? null : Integer.valueOf(where);
+        consulta.setObject(1, codigo);
+        consulta.setObject(2, codigo);
+        ResultSet lista = consulta.executeQuery();
 
         while (lista.next()) {
             listaProfessor.add(registroParaDTO(lista));

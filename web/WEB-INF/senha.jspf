@@ -1,0 +1,22 @@
+<tr>
+    <td align="right"><label for="senha"><strong>Senha:</strong></label></td>
+    <td>
+        <input type="password" name="senha" id="senha" maxlength="20" value=""
+               autocomplete="new-password" aria-describedby="nivelSenha"
+               oninput="checa_seguranca(this.value);" onkeyup="checa_seguranca(this.value);"
+               onchange="checa_seguranca(this.value);" />
+    </td>
+</tr>
+<tr>
+    <td align="right">Complexidade:</td>
+    <td>
+        <div class="complexidade">
+            <span class="medidor" aria-hidden="true"><span id="barraSenha"></span></span>
+            <span id="nivelSenha" role="status" aria-live="polite"></span>
+        </div>
+    </td>
+</tr>
+<tr>
+    <td align="right"><label for="confirmaSenha"><strong>Confirmar senha:</strong></label></td>
+    <td><input type="password" name="confirmaSenha" id="confirmaSenha" maxlength="20" value="" autocomplete="new-password" /></td>
+</tr>

@@ -18,7 +18,7 @@ public class Inserir extends Action {
         getUsuarioHelper().getUsuarioDTO().setTipoUsuario(3);
         getUsuarioHelper().getUsuarioDTO().setCodigoUsuario(codigoUsuario);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

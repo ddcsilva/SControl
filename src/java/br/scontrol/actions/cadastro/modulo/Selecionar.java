@@ -20,8 +20,8 @@ public class Selecionar extends Action {
         getModuloHelper().getModuloDTO().setCodigoModulo(codigoModulo);
 
         selecionarModulo();
-        request.getSession().setAttribute("moduloDTO", getModuloHelper().getModuloDTO());
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("moduloDTO", getModuloHelper().getModuloDTO());
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

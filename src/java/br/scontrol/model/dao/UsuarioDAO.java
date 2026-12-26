@@ -9,6 +9,20 @@ import java.util.List;
 
 public class UsuarioDAO extends TabelaDAO {
 
+    public boolean possuiVinculos(int codigo) throws SQLException {
+        String sql = "SELECT EXISTS (SELECT 1 FROM Alunos_Turmas WHERE usuario_fk=?) "
+                + "OR EXISTS (SELECT 1 FROM Professores_Turmas WHERE usuario_fk=?) "
+                + "OR EXISTS (SELECT 1 FROM Notas WHERE usuario_fk=?) "
+                + "OR EXISTS (SELECT 1 FROM Presencas WHERE usuario_fk=?) "
+                + "OR EXISTS (SELECT 1 FROM Conteudos WHERE usuario_fk=?)";
+        try (PreparedStatement ps = getDatabase().getInstance().prepareStatement(sql)) {
+            for (int i = 1; i <= 5; i++) ps.setInt(i, codigo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        }
+    }
+
     /**
      * Valida login/senha e ativo no banco de dados
      * @param String - retorna usuario da tabela
@@ -19,7 +33,7 @@ public class UsuarioDAO extends TabelaDAO {
     public UsuarioDTO validarLogin(String usuario, String senha) throws SQLException {
         UsuarioDTO usuarioDTO = null;
         String sql = "Select cod_usuario, usuario, senha, nome, matricula, "
-                + " tipo, ativo from Usuarios where usuario = ? and senha = ? and ativo=1";
+                + " tipo, ativo from Usuarios where usuario = ? and BINARY senha = BINARY ? and ativo=1";
         PreparedStatement pstmt = getDatabase().getInstance().prepareStatement(sql);
         pstmt.setString(1, usuario);
         pstmt.setString(2, senha);
@@ -64,12 +78,13 @@ public class UsuarioDAO extends TabelaDAO {
      */
     public UsuarioDTO verificar(UsuarioDTO usuarioDTO) throws SQLException {
         String sql = "Select cod_usuario, usuario, senha, nome, matricula, tipo, "
-                + "ativo from Usuarios where usuario=? or matricula=?";
+                + "ativo from Usuarios where (usuario=? or matricula=?) and cod_usuario<>?";
 
         PreparedStatement pstmt = getDatabase().getInstance().prepareStatement(sql);
 
         pstmt.setString(1, usuarioDTO.getUsuario());
         pstmt.setString(2, usuarioDTO.getMatricula());
+        pstmt.setInt(3, usuarioDTO.getCodigoUsuario());
 
         ResultSet usuario = pstmt.executeQuery();
 
@@ -116,7 +131,7 @@ public class UsuarioDAO extends TabelaDAO {
         List listaAlunos = new ArrayList();
 
         String sql = "Select cod_usuario, usuario, senha, nome, matricula, tipo, "
-                + "ativo from Usuarios where tipo = 3 and ativo = 1" + where + " order by usuario";
+                + "ativo from Usuarios where tipo = 3 and ativo = 1 " + where + " order by nome, usuario";
 
         ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
 
@@ -140,10 +155,12 @@ public class UsuarioDAO extends TabelaDAO {
         String sql = "Select u.cod_usuario, u.usuario, u.senha, u.nome, u.matricula, u.tipo, u.ativo"
                 + " from Usuarios u, alunos_turmas atu, turmas t where tipo = 3 and u.ativo = 1 and"
                 + " u.cod_usuario = atu.usuario_fk and"
-                + " t.cod_turma = " + turma + " and"
+                + " t.cod_turma = ? and"
                 + " t.cod_turma = atu.turma_fk";
 
-        ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
+        PreparedStatement consulta = getDatabase().getInstance().prepareStatement(sql);
+        consulta.setInt(1, Integer.parseInt(turma));
+        ResultSet lista = consulta.executeQuery();
 
         while (lista.next()) {
             listaAlunos.add(registroParaDTO(lista));
@@ -163,7 +180,7 @@ public class UsuarioDAO extends TabelaDAO {
         List listaProfessores = new ArrayList();
 
         String sql = "Select cod_usuario, usuario, senha, nome, matricula, tipo, "
-                + "ativo from Usuarios where tipo = 2 and ativo = 1 " + where + " order by usuario";
+                + "ativo from Usuarios where tipo = 2 and ativo = 1 " + where + " order by nome, usuario";
 
         ResultSet lista = getDatabase().getInstance().createStatement().executeQuery(sql);
 
@@ -258,7 +275,7 @@ public class UsuarioDAO extends TabelaDAO {
      */
     private UsuarioDTO atualizar(UsuarioDTO usuarioDTO) throws SQLException {
         String sql = "Update Usuarios set "
-                + " usuario=?, senha=?, nome=?, matricula=?, tipo=?, ativo=? where cod_usuario=?";
+                + " usuario=?, senha=COALESCE(NULLIF(?, ''), senha), nome=?, matricula=?, tipo=?, ativo=? where cod_usuario=?";
 
         PreparedStatement argumento = getDatabase().getInstance().prepareStatement(sql);
 

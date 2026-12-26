@@ -6,6 +6,7 @@ import br.scontrol.model.dao.CursoDAO;
 import br.scontrol.model.dto.CursoDTO;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -16,11 +17,23 @@ public class CursoHelper {
     private int codigoModificacao = 0;
 
     public Collection getOpcoesModalidade() {
+        String[] modalidades = {"Graduação", "Pós-Graduação", "Extensão", "Técnico"};
+        return opcoes(modalidades, getCursoDTO().getModalidadeCurso());
+    }
 
-        String[] labels = {"Graduação", "Pós-Graduação", "Extensão"};
-        String[] values = {"Graduação", "Pós-Graduação", "Extensão"};
+    public Collection getOpcoesDuracao() {
+        String[] duracoes = {"2 Semestres", "3 Semestres", "4 Semestres", "5 Semestres",
+                "6 Semestres", "8 Semestres", "10 Semestres"};
+        return opcoes(duracoes, getCursoDTO().getDuracaoCurso());
+    }
 
-        return HTML.createListOptions(values, labels, String.valueOf(getCursoDTO().getModalidadeCurso()));
+    // A edição da situação deve preservar também os valores de cursos antigos.
+    private Collection opcoes(String[] valores, String atual) {
+        if (atual != null && !atual.isEmpty() && !Arrays.asList(valores).contains(atual)) {
+            valores = Arrays.copyOf(valores, valores.length + 1);
+            valores[valores.length - 1] = atual;
+        }
+        return HTML.createListOptions(valores, valores, atual);
     }
 
     public Collection getOpcoesListarCurso() throws SQLException {

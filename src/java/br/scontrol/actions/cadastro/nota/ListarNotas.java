@@ -14,7 +14,7 @@ public class ListarNotas extends Action {
     @Override
     public String execute(HttpServletResponse response, HttpServletRequest request) {
 
-        usuarioDTO = (UsuarioDTO) request.getSession().getAttribute("usuarioDTO");
+        usuarioDTO = (UsuarioDTO) request.getSession().getAttribute("user");
 
         setNextPage("HTML/menuNota/formularioConsultarNotas.jsp");
 
@@ -22,7 +22,7 @@ public class ListarNotas extends Action {
         getNotaHelper().setUsuarioDTO(usuarioDTO);
         getNotaHelper().getNotaDTO().setCodigoNota(codigoNota);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

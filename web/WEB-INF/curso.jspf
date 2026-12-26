@@ -1,0 +1,22 @@
+<tr>
+    <td align="right"><strong>Modalidade:</strong></td>
+    <td>
+        <c:forEach items="${action.cursoHelper.opcoesModalidade}" var="opcao">
+            <label class="modalidade">
+                <input name="modalidadeCurso" type="radio" value="<c:out value='${opcao.value}'/>"
+                       <c:if test="${opcao.selected}">checked="checked"</c:if> />
+                <c:out value="${opcao.label}"/>
+            </label>
+        </c:forEach>
+    </td>
+</tr>
+<tr>
+    <td align="right"><label for="duracaoCurso">Dura&ccedil;&atilde;o:</label></td>
+    <td>
+        <select name="duracaoCurso" id="duracaoCurso">
+            <c:forEach items="${action.cursoHelper.opcoesDuracao}" var="opcao">
+                <option value="<c:out value='${opcao.value}'/>" <c:if test="${opcao.selected}">selected="selected"</c:if>><c:out value="${opcao.label}"/></option>
+            </c:forEach>
+        </select>
+    </td>
+</tr>

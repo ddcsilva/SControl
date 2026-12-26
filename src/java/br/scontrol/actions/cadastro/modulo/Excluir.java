@@ -16,13 +16,11 @@ public class Excluir extends Action {
 
         setNextPage("Controller.fwk?_action=cadastro.modulo.Listar");
 
-        // int codigoModulo = Integer.parseInt(request.getParameter("codigoModulo"));
-        //moduloDTO.setCodigoModulo(codigoModulo);
-        moduloDTO = (ModuloDTO) request.getSession().getAttribute("moduloDTO");
+        moduloDTO.setCodigoModulo(Integer.parseInt(request.getParameter("codigoModulo")));
         
         excluirModulo();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }
@@ -33,7 +31,7 @@ public class Excluir extends Action {
         try {
             moduloDTO = moduloDAO.excluir(moduloDTO);
         } catch (SQLException ex) {
-            ex.printStackTrace();
+            getErrors().add("Não foi possível excluir o módulo.");
         }
     }
 }

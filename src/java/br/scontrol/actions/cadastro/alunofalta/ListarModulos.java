@@ -17,7 +17,7 @@ public class ListarModulos extends Action {
         int codigoChave = -1;
         getChaveHelper().getChaveDTO().setCodigoChave(codigoChave);
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

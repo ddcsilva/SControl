@@ -1,5 +1,6 @@
 package br.scontrol.actions.cadastro.cursodisciplina;
 
+import br.scontrol.actions.cadastro.Vinculo;
 import br.scontrol.controller.Action;
 import br.scontrol.model.dao.CursoDisciplinaDAO;
 import java.sql.SQLException;
@@ -17,19 +18,16 @@ public class Listar extends Action {
 
         setNextPage("Controller.fwk?_action=/HTML/menuCursoDisciplina/listar.jsp");
 
-        String codigoCurso = request.getParameter("codigoCurso");
-        String nomeCurso = request.getParameter("curso");
+        String codigoCurso = Vinculo.curso(request, "codigoCurso");
 
         CursoDisciplinaDAO cursoDisciplinaDAO = new CursoDisciplinaDAO();
         try {
             listaCursoDisciplinas = cursoDisciplinaDAO.listar(codigoCurso, "");
         } catch (SQLException ex) {
-            ex.printStackTrace();
+            throw new IllegalStateException("Erro ao consultar os vínculos.", ex);
         }
 
-        request.getSession().setAttribute("codigoCurso", codigoCurso);
-        request.getSession().setAttribute("curso", nomeCurso);
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
     }

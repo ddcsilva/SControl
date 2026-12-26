@@ -17,11 +17,11 @@ public class Excluir extends Action {
 
         setNextPage("Controller.fwk?_action=cadastro.turma.Listar");
 
-        turmaDTO = (TurmaDTO) request.getSession().getAttribute("turmaDTO");
+        turmaDTO.setCodigoTurma(Integer.parseInt(request.getParameter("codigoTurma")));
 
         excluirTurma();
 
-        request.getSession().setAttribute("action", this);
+        request.setAttribute("action", this);
 
         return getNextPage();
 
