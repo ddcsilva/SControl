@@ -9,7 +9,11 @@
 
 O S-Control é uma caderneta escolar automatizada. O professor registra o conteúdo da aula, faz a chamada e lança as notas. O aluno acompanha as próprias notas e faltas por disciplina. O administrador cadastra os cursos e vincula alunos e professores às turmas.
 
-Em 2010, a Lore e eu apresentamos o S-Control como TCC da graduação em **Análise e Desenvolvimento de Sistemas na FAETEC**. Tiramos **10**. A faculdade onde estudei já não existe mais. Guardei este projeto para poder abrir a caderneta de novo, com o mesmo cabeçalho azul e os nossos nomes lá no rodapé.
+Em 2010, a Lore e eu desenvolvemos o S-Control como TCC da graduação em **Análise e Desenvolvimento de Sistemas na FAETEC**. Não cheguei a apresentar o S-Control.
+
+A faculdade onde fizemos o projeto já não existe mais. Guardei o S-Control para poder abrir a caderneta de novo, com o mesmo cabeçalho azul e os nossos nomes lá no rodapé.
+
+Em 2014, voltei à **ETEP Faculdades** para concluir o último módulo do curso. Foi lá que apresentei o [PFC — Personal Financial Control](https://github.com/ddcsilva/personal-financial-control) como meu TCC.
 
 [Uma aula de 2010](#calendar-uma-aula-de-2010) · [Galeria](#camera-galeria) · [Tecnologias](#gear-tecnologias) · [Como executar](#rocket-como-executar) · [Testes](#white_check_mark-testes)
 
@@ -19,7 +23,7 @@ Em 2010, a Lore e eu apresentamos o S-Control como TCC da graduação em **Anál
 
 ## :gear: Tecnologias
 
-A restauração preserva a organização do código Java, as páginas JSP, o calendário e os créditos de 2010. Os botões seguem o estilo do formulário original. As versões abaixo identificam o ambiente em que o projeto voltou a funcionar. As versões exatas do servidor e do JDK usados na apresentação não ficaram registradas.
+A restauração preserva a organização do código Java, as páginas JSP, o calendário e os créditos de 2010. Os botões seguem o estilo do formulário original. As versões abaixo identificam o ambiente em que o projeto voltou a funcionar. As versões exatas do servidor e do JDK usados no desenvolvimento em 2010 não ficaram registradas.
 
 | Parte | Tecnologia |
 | --- | --- |
