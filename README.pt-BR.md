@@ -63,7 +63,7 @@ O pacote offline é guardado à parte, fora do Git. Ele traz as imagens prontas 
 1. Entre como **professor**, abra **Diário de Classe** e escolha **Análise de Sistemas - Manhã**.
 2. Deixe as datas em branco e clique em **Consultar**. O diário mostra as aulas mais recentes primeiro. Na base de demonstração, abra **Visualizar** na aula de **08/03/2010** para conferir o conteúdo de Programação Orientada a Objetos e a chamada.
 3. Em **Relatórios**, selecione a mesma turma, o **1º Período** e **Programação Orientada a Objetos**. Consulte de **08/03/2010** a **15/03/2010**.
-4. Saia e entre como **aluno**. Em **Minhas Faltas**, consulte o **1º Período**. Em Programação Orientada a Objetos, são sete presenças em oito aulas, uma falta e **87,5% de frequência**.
+4. Saia e entre como **aluno**. Em **Minhas Faltas**, consulte o **1º Período**. Em **Programação Orientada a Objetos**, o aluno compareceu às quatro aulas do dia 8 e a três das quatro do dia 15. São sete presenças, uma falta e **87,5% de frequência**.
 
 As datas vêm da demonstração. Se você já tinha um banco, a consulta sem datas permite localizar as aulas que estão nele.
 
@@ -125,6 +125,8 @@ A restauração preserva a organização do código Java, as páginas JSP, o cal
 
 Os [fontes Java](src/java/br/scontrol) organizam as ações, as consultas e os dados de cada tela. A [interface](web/HTML) usa os [trechos JSP compartilhados](web/WEB-INF) e a [folha de estilos](web/CSS/style.css).
 
+<a id="regras-da-caderneta"></a>
+
 ## Decisões técnicas
 
 **Como evitar uma segunda chamada para a mesma aula.** Ao receber uma turma, módulo, disciplina e data já cadastrados, o [diário](src/java/br/scontrol/actions/cadastro/chave/Diario.java) abre a aula existente. Assim, o professor pode completar o conteúdo sem perder a frequência lançada. Se uma base antiga tiver duplicatas, escolha a aula pelo código. Cada professor mantém seu conteúdo e a turma compartilha a chamada.
@@ -132,6 +134,8 @@ Os [fontes Java](src/java/br/scontrol) organizam as ações, as consultas e os d
 - **Frequência.** Cada chamada registra o total de presenças nas quatro aulas do dia. O banco original não identifica os horários das faltas. Chamadas pendentes ficam fora do cálculo.
 - **Notas.** O professor lança notas inteiras de 0 a 10 por curso, turma e disciplina. Um campo em branco no lançamento coletivo preserva a nota anterior. O banco original não associa notas a módulos.
 - **Cadastros.** Os novos registros começam ativos. Na edição, o administrador pode alterar a situação. Para manter a senha atual de um usuário, deixe os dois campos de senha vazios.
+
+**Conexão com o MySQL.** A classe [Database.java](src/java/br/scontrol/model/dao/Database.java) acessa o MySQL em `localhost:3306`. Para manter o endereço JDBC original, o [Compose](compose.yaml) usa `network_mode: "service:db"` para que o Tomcat e o MySQL compartilhem as mesmas interfaces de rede. O serviço `db` publica as duas portas em `127.0.0.1`.
 
 <a id="white_check_mark-testes"></a>
 

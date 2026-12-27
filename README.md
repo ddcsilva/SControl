@@ -46,9 +46,13 @@ DOCKER_CONTEXT=podman-Podman DOCKER_BUILDKIT=0 docker compose up -d --build
 
 </details>
 
+<a id="parar-e-retomar"></a>
+
 ### Stop and resume
 
 Use `docker compose stop` to stop the services and `docker compose start` to resume. MySQL keeps records in a separate volume. Back up any changes you want to keep. Running `docker compose down --volumes` deletes that volume.
+
+<a id="cópia-para-preservação"></a>
 
 ### Offline archive
 
@@ -61,7 +65,7 @@ A separate archive outside Git contains the application and MySQL images for Lin
 1. Sign in as **professor**, open **Diário de Classe** and select **Análise de Sistemas - Manhã**.
 2. Leave both dates blank and click **Consultar**. The newest lessons come first. In the demo, choose **Visualizar** for **08/03/2010** (8 March) to see the lesson content and attendance for **Programação Orientada a Objetos**.
 3. Open **Relatórios** and select the same class, **1º Período** and **Programação Orientada a Objetos**. Set the date range from **08/03/2010** to **15/03/2010**.
-4. Sign out and sign in as **aluno**. Under **Minhas Faltas**, select **1º Período**. For **Programação Orientada a Objetos**, the student attended seven of eight periods and missed one, for **87.5% attendance**.
+4. Sign out and sign in as **aluno**. Under **Minhas Faltas**, select **1º Período**. For **Programação Orientada a Objetos**, the student attended all four periods on 8 March and three of four on 15 March. That adds up to seven periods attended, one absence and **87.5% attendance** (shown as `87,5%`).
 
 These dates come from the demo. With an existing database, leave the dates blank to find the lessons it contains.
 
@@ -123,6 +127,8 @@ The restoration keeps the Java project structure, JSP pages, calendar and credit
 
 The [Java source](src/java/br/scontrol) groups actions, queries and data for each screen. The [interface](web/HTML) uses [shared JSP fragments](web/WEB-INF) and a [stylesheet](web/CSS/style.css).
 
+<a id="regras-da-caderneta"></a>
+
 ## Technical decisions
 
 **Keeping one attendance record per lesson.** If a class, module, subject and date already match a lesson, the [gradebook](src/java/br/scontrol/actions/cadastro/chave/Diario.java) opens that lesson. Teachers can finish entering content without losing attendance records. If an older database contains duplicates, select the lesson by its ID. Teachers keep separate lesson content and share attendance for the class.
@@ -130,6 +136,8 @@ The [Java source](src/java/br/scontrol) groups actions, queries and data for eac
 - **Attendance.** The original database stores how many of the four daily periods a student attended. It cannot identify which periods they missed. Pending attendance records are excluded from the calculation.
 - **Grades.** Teachers enter whole numbers from 0 to 10 by course, class and subject. Leaving a field blank during bulk entry preserves the previous grade. The original database does not associate grades with modules.
 - **Records.** New records start active. Administrators can change their status when editing. Leave both password fields blank to keep a user's current password.
+
+**Connecting to MySQL.** [Database.java](src/java/br/scontrol/model/dao/Database.java) connects to MySQL at `localhost:3306`. To keep the original JDBC address, [Compose](compose.yaml) uses `network_mode: "service:db"` so Tomcat and MySQL share a network namespace. The `db` service publishes both ports on `127.0.0.1`.
 
 <a id="white_check_mark-testes"></a>
 
